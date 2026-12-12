@@ -848,7 +848,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         mysqli_close($conn);
 
         // Redirect to login
-        header("Location: login.php");
+        header("Location: auth/login.php");
         exit;
 
     } catch (mysqli_sql_exception $e) {
