@@ -1,16 +1,20 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php';
-
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-$dotenv->load();
-
 function getDatabase() {
-    $host = $_ENV['DB_HOST'];
-    $user = $_ENV['DB_USER'];
-    $pass = $_ENV['DB_PASS'];
-    $db_name = $_ENV['DB_NAME'];
 
+    // Load environment variables
+    $env = parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW);
+
+    if ($env === false) {
+        die("Environment file not found.");
+    }
+
+    $host = $env['DB_HOST'];
+    $user = $env['DB_USER'];
+    $pass = $env['DB_PASS'];
+    $db_name = $env['DB_NAME'];
+
+    // Connect to database
     $conn = mysqli_connect($host, $user, $pass, $db_name);
 
     if (!$conn) {
@@ -22,3 +26,5 @@ function getDatabase() {
 
     return $conn;
 }
+
+?>
