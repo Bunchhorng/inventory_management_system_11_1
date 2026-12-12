@@ -26,7 +26,7 @@
         <ul class="nav nav-pills flex-column gap-2">
 
             <li class="nav-item">
-                <a href="/inventory-management/dashboard.php"
+                <a href="/inventory_management/dashboard.php"
                    class="nav-link active d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-grid-1x2 fs-5"></i>
                     <span>Dashboard</span>
@@ -34,7 +34,7 @@
             </li>
 
             <li class="nav-item">
-                <a href="/inventory-management/users/index.php"
+                <a href="/inventory_management/users/index.php"
                    class="nav-link text-white d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-people fs-5"></i>
                     <span>Users</span>
@@ -42,7 +42,7 @@
             </li>
 
             <li class="nav-item">
-                <a href="/inventory-management/categories/index.php"
+                <a href="/inventory_management/categories/index.php"
                    class="nav-link text-white d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-folder2-open fs-5"></i>
                     <span>Categories</span>
@@ -50,7 +50,7 @@
             </li>
 
             <li class="nav-item">
-                <a href="/inventory-management/products/index.php"
+                <a href="/inventory_management/products/index.php"
                    class="nav-link text-white d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-box-seam fs-5"></i>
                     <span>Products</span>
@@ -58,7 +58,7 @@
             </li>
 
             <li class="nav-item">
-                <a href="/inventory-management/inventory/index.php"
+                <a href="/inventory_management/inventory/index.php"
                    class="nav-link text-white d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-boxes fs-5"></i>
                     <span>Inventory</span>
