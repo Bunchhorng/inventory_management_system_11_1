@@ -3,584 +3,1326 @@
     include __DIR__ . '/includes/header.php';
 ?>
 
-<div class="bg-white min-vh-100">
+<style>
+    /* ========================================
+       STOCKFLOW - CLEAN LANDING PAGE
+    ======================================== */
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary sticky-top py-3">
-        <div class="container">
+    .sf-landing {
+        --sf-ink: #172235;
+        --sf-muted: #64748b;
+        --sf-blue: #2563eb;
+        --sf-border: #e2e8f0;
+        --sf-soft: #f8fafc;
 
+        color: var(--sf-ink);
+        background: #ffffff;
+        font-family: system-ui, -apple-system,
+                     "Segoe UI", Roboto, sans-serif;
+    }
+
+    .sf-landing a {
+        text-decoration: none;
+    }
+
+    .sf-landing .sf-muted {
+        color: var(--sf-muted);
+    }
+
+    /* ========================================
+       NAVBAR
+    ======================================== */
+
+    .sf-header {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background: rgba(255, 255, 255, .97);
+        border-bottom: 1px solid var(--sf-border);
+    }
+
+    .sf-nav {
+        min-height: 76px;
+        gap: 16px;
+    }
+
+    .sf-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 1.28rem;
+        font-weight: 750;
+        letter-spacing: -.04em;
+        color: var(--sf-ink);
+        white-space: nowrap;
+    }
+
+    .sf-brand:hover {
+        color: var(--sf-ink);
+    }
+
+    .sf-logo {
+        width: 39px;
+        height: 39px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--sf-blue);
+        border-radius: 11px;
+        color: white;
+        font-size: 1.2rem;
+    }
+
+    .sf-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* ========================================
+       BUTTONS
+    ======================================== */
+
+    .sf-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 19px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        font-size: .94rem;
+        font-weight: 650;
+        line-height: 1.3;
+        transition:
+            background .2s,
+            border-color .2s,
+            transform .2s;
+    }
+
+    .sf-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .sf-btn:focus-visible,
+    .sf-brand:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 3px;
+    }
+
+    .sf-btn-primary {
+        background: var(--sf-blue);
+        color: #ffffff;
+    }
+
+    .sf-btn-primary:hover {
+        background: #1d4ed8;
+        color: #ffffff;
+    }
+
+    .sf-btn-outline {
+        background: #ffffff;
+        color: var(--sf-ink);
+        border-color: var(--sf-border);
+    }
+
+    .sf-btn-outline:hover {
+        background: var(--sf-soft);
+        color: var(--sf-ink);
+        border-color: #cbd5e1;
+    }
+
+    .sf-btn-text {
+        color: #475569;
+        padding-inline: 12px;
+    }
+
+    .sf-btn-text:hover {
+        background: var(--sf-soft);
+        color: var(--sf-ink);
+    }
+
+    /* ========================================
+       HERO SECTION
+    ======================================== */
+
+    .sf-hero {
+        padding: 91px 0 86px;
+        background: var(--sf-soft);
+    }
+
+    .sf-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 100px;
+        padding: 8px 13px;
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: .02em;
+    }
+
+    .sf-eyebrow-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--sf-blue);
+    }
+
+    .sf-hero h1 {
+        font-size: clamp(2.45rem, 4.6vw, 4.35rem);
+        font-weight: 780;
+        line-height: 1.12;
+        letter-spacing: -.055em;
+        margin: 23px 0;
+    }
+
+    .sf-hero h1 span {
+        color: var(--sf-blue);
+    }
+
+    .sf-lead {
+        color: var(--sf-muted);
+        max-width: 500px;
+        font-size: 1.07rem;
+        line-height: 1.85;
+    }
+
+    .sf-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 29px 0 25px;
+    }
+
+    .sf-highlights {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 21px;
+        color: #475569;
+        font-size: .85rem;
+    }
+
+    .sf-highlights i {
+        color: #16a34a;
+        margin-right: 5px;
+    }
+
+    /* ========================================
+       DASHBOARD PREVIEW
+    ======================================== */
+
+    .sf-dashboard {
+        overflow: hidden;
+        border: 1px solid #dbe3ef;
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 22px 60px rgba(15, 23, 42, .08);
+    }
+
+    .sf-dashboard-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 17px 21px;
+        border-bottom: 1px solid var(--sf-border);
+    }
+
+    .sf-dashboard-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: .91rem;
+        font-weight: 750;
+    }
+
+    .sf-dashboard-title i {
+        color: var(--sf-blue);
+        font-size: 1.05rem;
+    }
+
+    .sf-demo-label {
+        color: #64748b;
+        background: #f1f5f9;
+        border-radius: 100px;
+        padding: 5px 10px;
+        font-size: .72rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .sf-dashboard-body {
+        padding: 22px;
+    }
+
+    .sf-preview-heading {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 17px;
+    }
+
+    .sf-preview-heading h2 {
+        font-size: 1.02rem;
+        font-weight: 750;
+        margin: 0 0 4px;
+    }
+
+    .sf-preview-heading p {
+        color: var(--sf-muted);
+        font-size: .78rem;
+        margin: 0;
+    }
+
+    /* Dashboard Statistics */
+
+    .sf-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .sf-metric {
+        min-width: 0;
+        padding: 15px 13px;
+        border: 1px solid var(--sf-border);
+        border-radius: 11px;
+    }
+
+    .sf-metric-icon {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--sf-blue);
+        font-size: 1.05rem;
+    }
+
+    .sf-metric:nth-child(2) .sf-metric-icon {
+        color: #d97706;
+    }
+
+    .sf-metric:nth-child(3) .sf-metric-icon {
+        color: #16a34a;
+    }
+
+    .sf-metric-value {
+        font-size: 1.42rem;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -.04em;
+    }
+
+    .sf-metric-label {
+        color: var(--sf-muted);
+        font-size: .73rem;
+        margin-top: 5px;
+    }
+
+    /* Product Table */
+
+    .sf-panel {
+        border: 1px solid var(--sf-border);
+        border-radius: 11px;
+        overflow: hidden;
+    }
+
+    .sf-panel-heading {
+        padding: 13px 16px;
+        font-size: .85rem;
+        font-weight: 750;
+        border-bottom: 1px solid var(--sf-border);
+    }
+
+    .sf-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .8rem;
+    }
+
+    .sf-table th {
+        text-align: left;
+        padding: 11px 16px;
+        color: var(--sf-muted);
+        font-size: .72rem;
+        font-weight: 650;
+        background: #f8fafc;
+    }
+
+    .sf-table td {
+        padding: 12px 16px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .sf-table th:nth-child(2),
+    .sf-table td:nth-child(2) {
+        text-align: center;
+    }
+
+    .sf-table th:last-child,
+    .sf-table td:last-child {
+        text-align: right;
+    }
+
+    /* Stock Status */
+
+    .sf-status {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 100px;
+        font-size: .69rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .sf-status-good {
+        color: #15803d;
+        background: #dcfce7;
+    }
+
+    .sf-status-low {
+        color: #a16207;
+        background: #fef3c7;
+    }
+
+    /* Stock Health */
+
+    .sf-stock-overview {
+        margin-top: 18px;
+    }
+
+    .sf-stock-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-size: .78rem;
+    }
+
+    .sf-stock-header strong {
+        font-weight: 750;
+    }
+
+    .sf-stock-header span {
+        color: var(--sf-muted);
+    }
+
+    .sf-stock-track {
+        display: flex;
+        overflow: hidden;
+        height: 9px;
+        border-radius: 100px;
+        background: #e2e8f0;
+    }
+
+    .sf-stock-track span:nth-child(1) {
+        width: 80%;
+        background: #22c55e;
+    }
+
+    .sf-stock-track span:nth-child(2) {
+        width: 15%;
+        background: #f59e0b;
+    }
+
+    .sf-stock-track span:nth-child(3) {
+        width: 5%;
+        background: #ef4444;
+    }
+
+    .sf-preview-note {
+        text-align: center;
+        color: #94a3b8;
+        font-size: .75rem;
+        margin: 12px 0 0;
+    }
+
+    /* ========================================
+       FEATURE SECTION
+    ======================================== */
+
+    .sf-section {
+        padding: 90px 0;
+    }
+
+    .sf-section-kicker {
+        color: var(--sf-blue);
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        font-size: .74rem;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .sf-section-title {
+        font-size: clamp(1.8rem, 3vw, 2.45rem);
+        font-weight: 790;
+        letter-spacing: -.045em;
+        margin-bottom: 13px;
+    }
+
+    .sf-section-desc {
+        color: var(--sf-muted);
+        max-width: 560px;
+        margin: 0 auto;
+        line-height: 1.75;
+    }
+
+    .sf-feature {
+        height: 100%;
+        padding: 29px 25px;
+        border: 1px solid var(--sf-border);
+        border-radius: 14px;
+        background: #ffffff;
+        transition: border-color .2s, transform .2s;
+    }
+
+    .sf-feature:hover {
+        border-color: #bfdbfe;
+        transform: translateY(-3px);
+    }
+
+    .sf-feature-icon {
+        width: 45px;
+        height: 45px;
+        display: grid;
+        place-items: center;
+        background: #eff6ff;
+        color: var(--sf-blue);
+        border-radius: 11px;
+        font-size: 1.3rem;
+        margin-bottom: 22px;
+    }
+
+    .sf-feature h3 {
+        font-size: 1.04rem;
+        font-weight: 750;
+        margin-bottom: 10px;
+    }
+
+    .sf-feature p {
+        color: var(--sf-muted);
+        font-size: .9rem;
+        line-height: 1.75;
+        margin: 0;
+    }
+
+    /* ========================================
+       HOW IT WORKS
+    ======================================== */
+
+    .sf-steps {
+        background: var(--sf-soft);
+    }
+
+    .sf-step {
+        padding: 13px 7px;
+    }
+
+    .sf-step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 41px;
+        height: 41px;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+        border-radius: 50%;
+        color: #1d4ed8;
+        font-size: .87rem;
+        font-weight: 800;
+        margin-bottom: 21px;
+    }
+
+    .sf-step h3 {
+        font-size: 1.07rem;
+        font-weight: 750;
+        margin-bottom: 9px;
+    }
+
+    .sf-step p {
+        color: var(--sf-muted);
+        font-size: .9rem;
+        line-height: 1.75;
+        margin: 0;
+    }
+
+    /* ========================================
+       FINAL CTA
+    ======================================== */
+
+    .sf-cta-section {
+        padding: 80px 0;
+    }
+
+    .sf-cta {
+        padding: 58px 25px;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 18px;
+        text-align: center;
+    }
+
+    .sf-cta h2 {
+        font-size: clamp(1.75rem, 3vw, 2.4rem);
+        font-weight: 790;
+        letter-spacing: -.045em;
+        margin-bottom: 12px;
+    }
+
+    .sf-cta p {
+        color: var(--sf-muted);
+        margin: 0 auto 25px;
+        max-width: 490px;
+        line-height: 1.7;
+    }
+
+    /* ========================================
+       RESPONSIVE DESIGN
+    ======================================== */
+
+    @media (max-width: 991.98px) {
+
+        .sf-hero {
+            padding: 65px 0;
+        }
+
+        .sf-hero-copy {
+            text-align: center;
+        }
+
+        .sf-lead {
+            margin-inline: auto;
+        }
+
+        .sf-hero-actions,
+        .sf-highlights {
+            justify-content: center;
+        }
+
+        .sf-dashboard {
+            max-width: 640px;
+            margin-inline: auto;
+        }
+
+        .sf-section {
+            padding: 70px 0;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+
+        .sf-nav {
+            min-height: 66px;
+        }
+
+        .sf-nav-actions {
+            gap: 3px;
+        }
+
+        .sf-nav-actions .sf-btn {
+            padding: 10px 12px;
+            font-size: .83rem;
+        }
+
+        .sf-brand {
+            font-size: 1.12rem;
+            gap: 8px;
+        }
+
+        .sf-logo {
+            width: 34px;
+            height: 34px;
+        }
+
+        .sf-hero {
+            padding: 54px 0;
+        }
+
+        .sf-hero h1 {
+            font-size: 2.45rem;
+        }
+
+        .sf-hero-actions .sf-btn {
+            flex: 1 1 100%;
+        }
+
+        .sf-dashboard-body {
+            padding: 14px;
+        }
+
+        .sf-metric {
+            padding: 12px 9px;
+        }
+
+        .sf-metric-value {
+            font-size: 1.18rem;
+        }
+
+        .sf-metric-label {
+            font-size: .67rem;
+        }
+
+        .sf-table th,
+        .sf-table td {
+            padding: 11px 9px;
+            font-size: .73rem;
+        }
+
+        .sf-section {
+            padding: 59px 0;
+        }
+
+        .sf-cta-section {
+            padding: 56px 0;
+        }
+
+        .sf-cta {
+            padding: 42px 20px;
+        }
+    }
+</style>
+
+
+<div class="sf-landing min-vh-100">
+
+    <!-- =====================================
+         NAVBAR
+    ====================================== -->
+
+    <header class="sf-header">
+
+        <nav class="container sf-nav d-flex
+                    align-items-center justify-content-between"
+             aria-label="Main navigation">
+
+            <!-- Logo -->
             <a href="/inventory_management/index.php"
-               class="navbar-brand d-flex align-items-center gap-2 fw-bold">
+               class="sf-brand">
 
-                <span class="bg-primary rounded-3 px-3 py-2">
-                    <i class="bi bi-boxes text-white"></i>
+                <span class="sf-logo">
+                    <i class="bi bi-box-seam"
+                       aria-hidden="true"></i>
                 </span>
 
                 <span>StockFlow</span>
+
             </a>
 
-            <div class="d-flex align-items-center gap-2">
+            <!-- Navigation Buttons -->
+            <div class="sf-nav-actions">
 
                 <a href="/inventory_management/auth/login.php"
-                   class="btn btn-outline-light border-0">
+                   class="sf-btn sf-btn-text">
                     Sign In
                 </a>
 
                 <a href="/inventory_management/auth/register.php"
-                   class="btn btn-primary rounded-3 px-3">
+                   class="sf-btn sf-btn-primary">
                     Get Started
-                    <i class="bi bi-arrow-up-right ms-1"></i>
                 </a>
 
             </div>
-        </div>
-    </nav>
+
+        </nav>
+    </header>
 
 
-    <!-- HERO SECTION -->
-    <section class="bg-dark text-white py-5">
+    <main>
 
-        <div class="container py-5">
+        <!-- =====================================
+             HERO SECTION
+        ====================================== -->
 
-            <div class="row justify-content-center text-center">
+        <section class="sf-hero">
 
-                <div class="col-lg-9">
+            <div class="container">
 
-                    <span class="badge rounded-pill bg-primary bg-opacity-25 text-info border border-primary border-opacity-25 px-4 py-2 mb-4">
-                        <i class="bi bi-stars me-2"></i>
-                        THE SMARTER WAY TO MANAGE INVENTORY
-                    </span>
+                <div class="row align-items-center g-5">
 
-                    <h1 class="display-3 fw-bold lh-sm mb-4">
-                        Inventory Management,
-                        <span class="text-info">
-                            Made Simple.
-                        </span>
-                    </h1>
+                    <!-- Left Hero Content -->
+                    <div class="col-lg-6 sf-hero-copy">
 
-                    <p class="lead text-white-50 mx-auto mb-4 col-lg-9">
-                        Stop juggling spreadsheets. Manage products,
-                        organize categories, monitor stock levels,
-                        and keep your business running smoothly
-                        from one simple platform.
-                    </p>
+                        <div class="sf-eyebrow">
 
-                    <div class="d-flex justify-content-center flex-wrap gap-3 mb-4">
+                            <span class="sf-eyebrow-dot"></span>
 
-                        <a href="/inventory_management/auth/register.php"
-                           class="btn btn-primary btn-lg rounded-3 px-5 py-3 fw-semibold">
-                            Start Managing Inventory
-                            <i class="bi bi-arrow-right ms-2"></i>
-                        </a>
+                            SIMPLE INVENTORY MANAGEMENT
 
-                        <a href="/inventory_management/auth/login.php"
-                           class="btn btn-outline-light btn-lg rounded-3 px-5 py-3">
-                            Sign In
-                            <i class="bi bi-box-arrow-in-right ms-2"></i>
-                        </a>
-
-                    </div>
-
-                    <div class="d-flex justify-content-center flex-wrap gap-4 text-white-50 small">
-
-                        <span>
-                            <i class="bi bi-check-circle-fill text-success me-2"></i>
-                            Easy to Use
-                        </span>
-
-                        <span>
-                            <i class="bi bi-check-circle-fill text-success me-2"></i>
-                            Organized Inventory
-                        </span>
-
-                        <span>
-                            <i class="bi bi-check-circle-fill text-success me-2"></i>
-                            User Management
-                        </span>
-
-                    </div>
-
-                </div>
-            </div>
-
-
-            <!-- DASHBOARD MOCKUP -->
-            <div class="row justify-content-center mt-5 pt-4">
-
-                <div class="col-xl-10">
-
-                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-
-                        <!-- Window Header -->
-                        <div class="card-header bg-white border-bottom px-4 py-3">
-
-                            <div class="d-flex align-items-center justify-content-between gap-2">
-
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-grid-1x2-fill text-primary"></i>
-                                    <span class="fw-bold text-dark">
-                                        Dashboard Overview
-                                    </span>
-                                </div>
-
-                                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
-                                    <i class="bi bi-circle-fill me-1"></i>
-                                    Demo
-                                </span>
-
-                            </div>
                         </div>
 
+                        <h1>
+                            Keep your inventory
+                            <span>under control.</span>
+                        </h1>
 
-                        <!-- Dashboard Content -->
-                        <div class="card-body bg-light p-3 p-md-4">
+                        <p class="sf-lead">
+                            Manage products, organize categories,
+                            and track stock levels in one clear,
+                            easy-to-use workspace. Less paperwork,
+                            more time for your business.
+                        </p>
 
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                        <!-- Hero Buttons -->
+                        <div class="sf-hero-actions">
 
-                                <div>
-                                    <h5 class="fw-bold text-dark mb-1">
-                                        Inventory Overview
-                                    </h5>
-                                    <p class="text-secondary small mb-0">
-                                        A quick look at your inventory performance.
-                                    </p>
+                            <a href="/inventory_management/auth/register.php"
+                               class="sf-btn sf-btn-primary">
+
+                                Get Started
+
+                                <i class="bi bi-arrow-right"
+                                   aria-hidden="true"></i>
+
+                            </a>
+
+                            <a href="#features"
+                               class="sf-btn sf-btn-outline">
+
+                                Explore Features
+
+                                <i class="bi bi-arrow-down"
+                                   aria-hidden="true"></i>
+
+                            </a>
+
+                        </div>
+
+                        <!-- Highlights -->
+                        <div class="sf-highlights">
+
+                            <span>
+                                <i class="bi bi-check-circle-fill"
+                                   aria-hidden="true"></i>
+                                Easy to use
+                            </span>
+
+                            <span>
+                                <i class="bi bi-check-circle-fill"
+                                   aria-hidden="true"></i>
+                                Clear stock tracking
+                            </span>
+
+                            <span>
+                                <i class="bi bi-check-circle-fill"
+                                   aria-hidden="true"></i>
+                                Team access
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Right Dashboard Preview -->
+                    <div class="col-lg-6">
+
+                        <div class="sf-dashboard"
+                             aria-label="Example inventory dashboard">
+
+                            <!-- Dashboard Header -->
+                            <div class="sf-dashboard-top">
+
+                                <div class="sf-dashboard-title">
+
+                                    <i class="bi bi-grid-1x2"
+                                       aria-hidden="true"></i>
+
+                                    Inventory Dashboard
+
                                 </div>
 
-                                <span class="badge bg-white text-secondary border px-3 py-2">
-                                    <i class="bi bi-calendar3 me-2"></i>
-                                    Sample Data
+                                <span class="sf-demo-label">
+                                    Sample Preview
                                 </span>
 
                             </div>
 
 
-                            <!-- Statistics -->
-                            <div class="row g-3 mb-4">
+                            <!-- Dashboard Body -->
+                            <div class="sf-dashboard-body">
 
-                                <div class="col-6 col-lg-3">
-                                    <div class="card border-0 shadow-sm rounded-3 h-100">
-                                        <div class="card-body p-3 p-md-4">
+                                <div class="sf-preview-heading">
 
-                                            <div class="bg-primary-subtle text-primary rounded-3 d-inline-flex p-2 mb-3">
-                                                <i class="bi bi-box-seam fs-4"></i>
-                                            </div>
+                                    <div>
 
-                                            <h3 class="fw-bold text-dark mb-1">
-                                                1,248
-                                            </h3>
+                                        <h2>Overview</h2>
 
-                                            <p class="text-secondary small mb-0">
-                                                Total Products
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-6 col-lg-3">
-                                    <div class="card border-0 shadow-sm rounded-3 h-100">
-                                        <div class="card-body p-3 p-md-4">
-
-                                            <div class="bg-success-subtle text-success rounded-3 d-inline-flex p-2 mb-3">
-                                                <i class="bi bi-folder2-open fs-4"></i>
-                                            </div>
-
-                                            <h3 class="fw-bold text-dark mb-1">
-                                                24
-                                            </h3>
-
-                                            <p class="text-secondary small mb-0">
-                                                Categories
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-6 col-lg-3">
-                                    <div class="card border-0 shadow-sm rounded-3 h-100">
-                                        <div class="card-body p-3 p-md-4">
-
-                                            <div class="bg-warning-subtle text-warning-emphasis rounded-3 d-inline-flex p-2 mb-3">
-                                                <i class="bi bi-exclamation-triangle fs-4"></i>
-                                            </div>
-
-                                            <h3 class="fw-bold text-dark mb-1">
-                                                18
-                                            </h3>
-
-                                            <p class="text-secondary small mb-0">
-                                                Low Stock Alerts
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-6 col-lg-3">
-                                    <div class="card border-0 shadow-sm rounded-3 h-100">
-                                        <div class="card-body p-3 p-md-4">
-
-                                            <div class="bg-info-subtle text-info rounded-3 d-inline-flex p-2 mb-3">
-                                                <i class="bi bi-people fs-4"></i>
-                                            </div>
-
-                                            <h3 class="fw-bold text-dark mb-1">
-                                                8
-                                            </h3>
-
-                                            <p class="text-secondary small mb-0">
-                                                Team Members
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-
-
-                            <!-- Recent Products & Stock Health -->
-                            <div class="row g-3">
-
-                                <div class="col-lg-8">
-                                    <div class="card border-0 shadow-sm rounded-3 h-100">
-
-                                        <div class="card-header bg-white border-0 p-3 p-md-4 pb-0">
-                                            <h6 class="fw-bold text-dark mb-0">
-                                                Recent Products
-                                            </h6>
-                                        </div>
-
-                                        <div class="card-body">
-
-                                            <div class="table-responsive">
-                                                <table class="table align-middle mb-0">
-
-                                                    <thead class="table-light">
-                                                        <tr>
-                                                            <th class="small text-secondary">Product</th>
-                                                            <th class="small text-secondary">Quantity</th>
-                                                            <th class="small text-secondary">Status</th>
-                                                        </tr>
-                                                    </thead>
-
-                                                    <tbody>
-                                                        <tr>
-                                                            <td class="fw-medium">Wireless Mouse</td>
-                                                            <td>145</td>
-                                                            <td>
-                                                                <span class="badge bg-success-subtle text-success">
-                                                                    In Stock
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td class="fw-medium">Mechanical Keyboard</td>
-                                                            <td>8</td>
-                                                            <td>
-                                                                <span class="badge bg-warning-subtle text-warning-emphasis">
-                                                                    Low Stock
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td class="fw-medium">LED Monitor</td>
-                                                            <td>62</td>
-                                                            <td>
-                                                                <span class="badge bg-success-subtle text-success">
-                                                                    In Stock
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-
-                                                </table>
-                                            </div>
-                                        </div>
+                                        <p>
+                                            Your inventory at a glance
+                                        </p>
 
                                     </div>
+
+                                    <i class="bi bi-three-dots sf-muted"
+                                       aria-hidden="true"></i>
+
                                 </div>
 
 
-                                <div class="col-lg-4">
-                                    <div class="card border-0 shadow-sm rounded-3 h-100">
+                                <!-- Statistics -->
+                                <div class="sf-metrics">
 
-                                        <div class="card-body p-4">
+                                    <!-- Products -->
+                                    <div class="sf-metric">
 
-                                            <h6 class="fw-bold text-dark mb-2">
-                                                Stock Health
-                                            </h6>
+                                        <i class="bi bi-box-seam sf-metric-icon"
+                                           aria-hidden="true"></i>
 
-                                            <p class="text-secondary small mb-4">
-                                                Inventory status breakdown
-                                            </p>
-
-                                            <div class="progress mb-4" style="height: 12px;">
-                                                <div class="progress-bar bg-success" style="width: 80%"></div>
-                                                <div class="progress-bar bg-warning" style="width: 15%"></div>
-                                                <div class="progress-bar bg-danger" style="width: 5%"></div>
-                                            </div>
-
-                                            <div class="d-flex justify-content-between small mb-3">
-                                                <span class="text-secondary">
-                                                    <i class="bi bi-circle-fill text-success me-2"></i>
-                                                    Healthy Stock
-                                                </span>
-                                                <strong>80%</strong>
-                                            </div>
-
-                                            <div class="d-flex justify-content-between small mb-3">
-                                                <span class="text-secondary">
-                                                    <i class="bi bi-circle-fill text-warning me-2"></i>
-                                                    Low Stock
-                                                </span>
-                                                <strong>15%</strong>
-                                            </div>
-
-                                            <div class="d-flex justify-content-between small">
-                                                <span class="text-secondary">
-                                                    <i class="bi bi-circle-fill text-danger me-2"></i>
-                                                    Out of Stock
-                                                </span>
-                                                <strong>5%</strong>
-                                            </div>
-
+                                        <div class="sf-metric-value">
+                                            1,248
                                         </div>
+
+                                        <div class="sf-metric-label">
+                                            Products
+                                        </div>
+
                                     </div>
+
+
+                                    <!-- Low Stock -->
+                                    <div class="sf-metric">
+
+                                        <i class="bi bi-exclamation-triangle sf-metric-icon"
+                                           aria-hidden="true"></i>
+
+                                        <div class="sf-metric-value">
+                                            18
+                                        </div>
+
+                                        <div class="sf-metric-label">
+                                            Low Stock
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- Categories -->
+                                    <div class="sf-metric">
+
+                                        <i class="bi bi-folder2-open sf-metric-icon"
+                                           aria-hidden="true"></i>
+
+                                        <div class="sf-metric-value">
+                                            24
+                                        </div>
+
+                                        <div class="sf-metric-label">
+                                            Categories
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Recent Products -->
+                                <div class="sf-panel">
+
+                                    <div class="sf-panel-heading">
+                                        Recent Products
+                                    </div>
+
+                                    <div class="table-responsive">
+
+                                        <table class="sf-table">
+
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">
+                                                        Product
+                                                    </th>
+
+                                                    <th scope="col">
+                                                        Qty.
+                                                    </th>
+
+                                                    <th scope="col">
+                                                        Status
+                                                    </th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+
+                                                <tr>
+
+                                                    <td>
+                                                        Wireless Mouse
+                                                    </td>
+
+                                                    <td>145</td>
+
+                                                    <td>
+                                                        <span class="sf-status sf-status-good">
+                                                            In Stock
+                                                        </span>
+                                                    </td>
+
+                                                </tr>
+
+
+                                                <tr>
+
+                                                    <td>
+                                                        Mechanical Keyboard
+                                                    </td>
+
+                                                    <td>8</td>
+
+                                                    <td>
+                                                        <span class="sf-status sf-status-low">
+                                                            Low Stock
+                                                        </span>
+                                                    </td>
+
+                                                </tr>
+
+
+                                                <tr>
+
+                                                    <td>
+                                                        LED Monitor
+                                                    </td>
+
+                                                    <td>62</td>
+
+                                                    <td>
+                                                        <span class="sf-status sf-status-good">
+                                                            In Stock
+                                                        </span>
+                                                    </td>
+
+                                                </tr>
+
+                                            </tbody>
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Stock Health -->
+                                <div class="sf-stock-overview">
+
+                                    <div class="sf-stock-header">
+
+                                        <strong>
+                                            Stock Health
+                                        </strong>
+
+                                        <span>
+                                            80% healthy stock
+                                        </span>
+
+                                    </div>
+
+                                    <div class="sf-stock-track"
+                                         role="img"
+                                         aria-label="Stock health: 80 percent healthy, 15 percent low stock, 5 percent out of stock">
+
+                                        <span></span>
+                                        <span></span>
+                                        <span></span>
+
+                                    </div>
+
                                 </div>
 
                             </div>
 
                         </div>
+
+
+                        <p class="sf-preview-note">
+                            Illustrative dashboard —
+                            not live inventory data
+                        </p>
+
                     </div>
 
-                    <p class="text-center text-white-50 small mt-3 mb-0">
-                        <i class="bi bi-info-circle me-1"></i>
-                        Illustrative dashboard preview — not live inventory data
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             FEATURES SECTION
+        ====================================== -->
+
+        <section id="features" class="sf-section">
+
+            <div class="container">
+
+                <!-- Section Header -->
+                <div class="text-center mb-5">
+
+                    <div class="sf-section-kicker">
+                        Features
+                    </div>
+
+                    <h2 class="sf-section-title">
+                        Everything you need, nothing extra.
+                    </h2>
+
+                    <p class="sf-section-desc">
+                        The essentials for keeping your inventory
+                        organized and your day-to-day operations simple.
                     </p>
 
                 </div>
-            </div>
-
-        </div>
-    </section>
 
 
-    <!-- FEATURES -->
-    <section class="py-5 bg-white">
+                <div class="row g-4">
 
-        <div class="container py-5">
+                    <!-- Feature 1 -->
+                    <div class="col-sm-6 col-lg-3">
 
-            <div class="text-center mb-5">
+                        <article class="sf-feature">
 
-                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3">
-                    POWERFUL FEATURES
-                </span>
-
-                <h2 class="display-6 fw-bold text-dark mb-3">
-                    Everything You Need.
-                    <span class="text-primary">Nothing You Don't.</span>
-                </h2>
-
-                <p class="text-secondary mx-auto col-lg-7">
-                    Essential inventory tools designed to help you stay
-                    organized and manage daily operations with confidence.
-                </p>
-
-            </div>
-
-
-            <div class="row g-4">
-
-                <div class="col-md-6 col-lg-3">
-                    <div class="card h-100 border rounded-4">
-                        <div class="card-body p-4">
-
-                            <div class="bg-primary-subtle text-primary rounded-3 d-inline-flex p-3 mb-4">
-                                <i class="bi bi-box-seam fs-3"></i>
+                            <div class="sf-feature-icon">
+                                <i class="bi bi-box-seam"
+                                   aria-hidden="true"></i>
                             </div>
 
-                            <h5 class="fw-bold mb-3">Product Management</h5>
+                            <h3>Products</h3>
 
-                            <p class="text-secondary small mb-0">
-                                Keep your product catalog organized with
-                                product details, prices, images and SKUs.
+                            <p>
+                                Keep product details, prices,
+                                SKUs, and images in one place.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- Feature 2 -->
+                    <div class="col-sm-6 col-lg-3">
+
+                        <article class="sf-feature">
+
+                            <div class="sf-feature-icon">
+                                <i class="bi bi-folder2-open"
+                                   aria-hidden="true"></i>
+                            </div>
+
+                            <h3>Categories</h3>
+
+                            <p>
+                                Group products logically so
+                                everything is easy to find.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- Feature 3 -->
+                    <div class="col-sm-6 col-lg-3">
+
+                        <article class="sf-feature">
+
+                            <div class="sf-feature-icon">
+                                <i class="bi bi-bar-chart-line"
+                                   aria-hidden="true"></i>
+                            </div>
+
+                            <h3>Stock Tracking</h3>
+
+                            <p>
+                                Monitor quantities and spot
+                                products running low.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- Feature 4 -->
+                    <div class="col-sm-6 col-lg-3">
+
+                        <article class="sf-feature">
+
+                            <div class="sf-feature-icon">
+                                <i class="bi bi-people"
+                                   aria-hidden="true"></i>
+                            </div>
+
+                            <h3>Team Access</h3>
+
+                            <p>
+                                Manage user accounts and
+                                administrative access.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             HOW IT WORKS
+        ====================================== -->
+
+        <section class="sf-section sf-steps">
+
+            <div class="container">
+
+                <!-- Section Header -->
+                <div class="text-center mb-5">
+
+                    <div class="sf-section-kicker">
+                        How it works
+                    </div>
+
+                    <h2 class="sf-section-title">
+                        Get started in three steps.
+                    </h2>
+
+                    <p class="sf-section-desc">
+                        Set up your workspace and start
+                        organizing inventory right away.
+                    </p>
+
+                </div>
+
+
+                <div class="row g-4 text-center">
+
+                    <!-- Step 1 -->
+                    <div class="col-md-4">
+
+                        <div class="sf-step">
+
+                            <span class="sf-step-number">
+                                01
+                            </span>
+
+                            <h3>
+                                Create an Account
+                            </h3>
+
+                            <p>
+                                Sign up and access your
+                                inventory workspace.
                             </p>
 
                         </div>
+
                     </div>
-                </div>
 
 
-                <div class="col-md-6 col-lg-3">
-                    <div class="card h-100 border rounded-4">
-                        <div class="card-body p-4">
+                    <!-- Step 2 -->
+                    <div class="col-md-4">
 
-                            <div class="bg-success-subtle text-success rounded-3 d-inline-flex p-3 mb-4">
-                                <i class="bi bi-folder2-open fs-3"></i>
-                            </div>
+                        <div class="sf-step">
 
-                            <h5 class="fw-bold mb-3">Smart Categories</h5>
+                            <span class="sf-step-number">
+                                02
+                            </span>
 
-                            <p class="text-secondary small mb-0">
-                                Group and manage your products using
-                                clearly organized categories.
+                            <h3>
+                                Add Your Products
+                            </h3>
+
+                            <p>
+                                Create categories and add
+                                your product information.
                             </p>
 
                         </div>
+
                     </div>
-                </div>
 
 
-                <div class="col-md-6 col-lg-3">
-                    <div class="card h-100 border rounded-4">
-                        <div class="card-body p-4">
+                    <!-- Step 3 -->
+                    <div class="col-md-4">
 
-                            <div class="bg-warning-subtle text-warning-emphasis rounded-3 d-inline-flex p-3 mb-4">
-                                <i class="bi bi-bar-chart-line fs-3"></i>
-                            </div>
+                        <div class="sf-step">
 
-                            <h5 class="fw-bold mb-3">Stock Monitoring</h5>
+                            <span class="sf-step-number">
+                                03
+                            </span>
 
-                            <p class="text-secondary small mb-0">
-                                Track product quantities and identify
-                                items that are running low.
+                            <h3>
+                                Track Your Stock
+                            </h3>
+
+                            <p>
+                                See what's available and
+                                what needs attention.
                             </p>
 
                         </div>
+
                     </div>
-                </div>
 
-
-                <div class="col-md-6 col-lg-3">
-                    <div class="card h-100 border rounded-4">
-                        <div class="card-body p-4">
-
-                            <div class="bg-info-subtle text-info rounded-3 d-inline-flex p-3 mb-4">
-                                <i class="bi bi-shield-lock fs-3"></i>
-                            </div>
-
-                            <h5 class="fw-bold mb-3">User Management</h5>
-
-                            <p class="text-secondary small mb-0">
-                                Organize team accounts and manage
-                                administrative access to your system.
-                            </p>
-
-                        </div>
-                    </div>
                 </div>
 
             </div>
 
-        </div>
-    </section>
+        </section>
 
 
-    <!-- HOW IT WORKS -->
-    <section class="bg-light py-5">
+        <!-- =====================================
+             FINAL CALL TO ACTION
+        ====================================== -->
 
-        <div class="container py-5">
+        <section class="sf-cta-section">
 
-            <div class="text-center mb-5">
-                <h2 class="fw-bold text-dark">
-                    Get Started in 3 Simple Steps
-                </h2>
+            <div class="container">
 
-                <p class="text-secondary">
-                    A simple workflow for your inventory management.
-                </p>
-            </div>
+                <div class="sf-cta">
 
-            <div class="row g-4 text-center">
+                    <h2>
+                        Ready to simplify your inventory?
+                    </h2>
 
-                <div class="col-md-4">
-                    <div class="p-4">
+                    <p>
+                        Bring your products, categories,
+                        and stock tracking into one
+                        organized place.
+                    </p>
 
-                        <span class="badge rounded-circle bg-primary fs-5 p-3 mb-4">
-                            01
-                        </span>
+                    <a href="/inventory_management/auth/register.php"
+                       class="sf-btn sf-btn-primary">
 
-                        <h5 class="fw-bold">Create Your Account</h5>
+                        Create Your Account
 
-                        <p class="text-secondary small">
-                            Register and sign in to access
-                            your inventory workspace.
-                        </p>
+                        <i class="bi bi-arrow-right"
+                           aria-hidden="true"></i>
 
-                    </div>
-                </div>
+                    </a>
 
-                <div class="col-md-4">
-                    <div class="p-4">
-
-                        <span class="badge rounded-circle bg-primary fs-5 p-3 mb-4">
-                            02
-                        </span>
-
-                        <h5 class="fw-bold">Add Your Products</h5>
-
-                        <p class="text-secondary small">
-                            Organize your catalog using
-                            products and categories.
-                        </p>
-
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="p-4">
-
-                        <span class="badge rounded-circle bg-primary fs-5 p-3 mb-4">
-                            03
-                        </span>
-
-                        <h5 class="fw-bold">Track Your Inventory</h5>
-
-                        <p class="text-secondary small">
-                            Monitor stock levels and manage
-                            your inventory operations.
-                        </p>
-
-                    </div>
                 </div>
 
             </div>
 
-        </div>
-    </section>
+        </section>
 
-
-    <!-- FINAL CTA -->
-    <section class="bg-white py-5">
-        <div class="container py-4">
-
-            <div class="bg-dark text-white rounded-4 p-4 p-md-5 text-center shadow">
-
-                <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-4">
-                    <i class="bi bi-rocket-takeoff fs-2 text-white"></i>
-                </div>
-
-                <h2 class="display-6 fw-bold mb-3">
-                    Ready to Take Control of Your Inventory?
-                </h2>
-
-                <p class="text-white-50 mb-4">
-                    Keep your products organized and simplify inventory management.
-                </p>
-
-                <a href="/inventory-management/auth/register.php"
-                   class="btn btn-primary btn-lg rounded-3 px-5 py-3 fw-semibold">
-                    Create Your Account
-                    <i class="bi bi-arrow-right ms-2"></i>
-                </a>
-
-            </div>
-
-        </div>
-    </section>
+    </main>
 
 </div>
 
+
 <?php
-    include __DIR__ . '/includes/footer.php';
+    
 ?>
