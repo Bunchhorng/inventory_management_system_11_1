@@ -3,6 +3,9 @@ require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/connection.php';
 require_once __DIR__ . '/../includes/functions.php';
 
+// Make mysqli throw exceptions on every PHP version (PHP < 8.1 fails silently otherwise)
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

@@ -1,10 +1,29 @@
-
 <?php
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/connection.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-// $conn = getDatabase();
+// Make mysqli throw exceptions on every PHP version (PHP < 8.1 fails silently otherwise)
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+$categories = [];
+$categoryListError = '';
+
+try {
+    $conn = getDatabase();
+    $result = mysqli_query(
+        $conn,
+        'SELECT category_id, category_name, category_status, created_at, updated_at
+         FROM categories
+         ORDER BY category_id DESC'
+    );
+    $categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
+    mysqli_free_result($result);
+    mysqli_close($conn);
+} catch (mysqli_sql_exception $e) {
+    error_log($e->getMessage());
+    $categoryListError = 'Unable to load categories. Please try again.';
+}
 ?>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -26,6 +45,12 @@ require_once __DIR__ . '/../includes/functions.php';
         </a>
     </div>
 
+    <?php if (isset($_GET['created'])): ?>
+        <div class="alert alert-success mt-3" role="alert">
+            Category created successfully.
+        </div>
+    <?php endif; ?>
+
     <div class="table-responsive">
         <table class="table table-bordered text-center mt-3 align-middle">
 
@@ -41,74 +66,50 @@ require_once __DIR__ . '/../includes/functions.php';
             </thead>
 
             <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>Electronics</td>
-                    <td>
-                        <span class="badge bg-success">
-                            Active
-                        </span>
-                    </td>
-                    <td>09 Dec 2026</td>
-                    <td>09 Dec 2026</td>
-                    <td>
-                        <a href="/inventory_management/categories/update.php?category_id=1"
-                           class="btn btn-warning btn-sm">
-                            Edit
-                        </a>
+                <?php if ($categoryListError !== ''): ?>
+                    <tr>
+                        <td colspan="6" class="text-danger">
+                            <?= htmlspecialchars($categoryListError, ENT_QUOTES, 'UTF-8') ?>
+                        </td>
+                    </tr>
+                <?php elseif (empty($categories)): ?>
+                    <tr>
+                        <td colspan="6">No categories found.</td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($categories as $index => $category): ?>
+                        <tr>
+                            <td><?= $index + 1 ?></td>
+                            <td><?= htmlspecialchars($category['category_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td>
+                                <span class="badge <?= $category['category_status'] === 'active' ? 'bg-success' : 'bg-secondary' ?>">
+                                    <?= htmlspecialchars(ucfirst($category['category_status']), ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                            </td>
+                            <td>
+                                <?= !empty($category['created_at'])
+                                    ? htmlspecialchars(date('d M Y', strtotime($category['created_at'])), ENT_QUOTES, 'UTF-8')
+                                    : '' ?>
+                            </td>
+                            <td>
+                                <?= !empty($category['updated_at'])
+                                    ? htmlspecialchars(date('d M Y', strtotime($category['updated_at'])), ENT_QUOTES, 'UTF-8')
+                                    : '' ?>
+                            </td>
+                            <td>
+                                <a href="/inventory_management/categories/update.php?category_id=<?= (int) $category['category_id'] ?>"
+                                   class="btn btn-warning btn-sm">
+                                    Edit
+                                </a>
 
-                        <a href="/inventory_management/categories/delete.php?category_id=1"
-                           class="btn btn-danger btn-sm">
-                            Delete
-                        </a>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>2</td>
-                    <td>Clothing</td>
-                    <td>
-                        <span class="badge bg-success">
-                            Active
-                        </span>
-                    </td>
-                    <td>10 Dec 2026</td>
-                    <td>10 Dec 2026</td>
-                    <td>
-                        <a href="/inventory_management/categories/update.php?category_id=2"
-                           class="btn btn-warning btn-sm">
-                            Edit
-                        </a>
-
-                        <button type="button"
-                                class="btn btn-danger btn-sm">
-                            Delete
-                        </button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>3</td>
-                    <td>Furniture</td>
-                    <td>
-                        <span class="badge bg-secondary">
-                            Inactive
-                        </span>
-                    </td>
-                    <td>11 Dec 2026</td>
-                    <td>11 Dec 2026</td>
-                    <td>
-                        <a href="/inventory_management/categories/update.php?category_id=3"
-                           class="btn btn-warning btn-sm">
-                            Edit
-                        </a>
-
-                        <button type="button"
-                                class="btn btn-danger btn-sm">
-                            Delete
-                        </button>
-                    </td>
-                </tr>
+                                <button type="button"
+                                        class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
 
         </table>
@@ -116,5 +117,3 @@ require_once __DIR__ . '/../includes/functions.php';
 
 </main>
 </div>
-
-
