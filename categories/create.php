@@ -2,40 +2,6 @@
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/connection.php';
 require_once __DIR__ . '/../includes/functions.php';
-
-// Make mysqli throw exceptions on every PHP version (PHP < 8.1 fails silently otherwise)
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-$error = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $categoryName = trim($_POST['category_name'] ?? '');
-    $status = $_POST['STATUS'] ?? '';
-
-    if ($categoryName === '' || strlen($categoryName) > 100 || !in_array($status, ['active', 'inactive'], true)) {
-        $error = 'Please provide a category name (max 100 characters) and a valid status.';
-    } else {
-        try {
-            $conn = getDatabase();
-            $stmt = mysqli_prepare(
-                $conn,
-                'INSERT INTO categories (category_name, STATUS) VALUES (?, ?)'
-            );
-            mysqli_stmt_bind_param($stmt, 'ss', $categoryName, $status);
-            mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
-            mysqli_close($conn);
-
-            header('Location: /inventory_management/categories/index.php?created=1');
-            exit;
-        } catch (mysqli_sql_exception $e) {
-            error_log($e->getMessage());
-            $error = 'Unable to create category. Please try again.';
-        }
-    }
-}
-
-$selectedStatus = $_POST['STATUS'] ?? 'active';
 ?>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -55,12 +21,6 @@ $selectedStatus = $_POST['STATUS'] ?? 'active';
         </a>
     </div>
 
-    <?php if ($error !== ''): ?>
-        <div class="alert alert-danger" role="alert">
-            <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
-        </div>
-    <?php endif; ?>
-
     <div class="card shadow-sm">
         <div class="card-body p-4">
 
@@ -78,24 +38,23 @@ $selectedStatus = $_POST['STATUS'] ?? 'active';
                         name="category_name"
                         placeholder="Enter category name"
                         maxlength="100"
-                        value="<?= htmlspecialchars($_POST['category_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         required
                     >
                 </div>
 
                 <!-- Status -->
                 <div class="mb-4">
-                    <label for="STATUS" class="form-label">
+                    <label for="status" class="form-label">
                         Status
                     </label>
                     <select
                         class="form-select"
-                        id="STATUS"
-                        name="STATUS"
+                        id="status"
+                        name="status"
                         required
                     >
-                        <option value="active" <?= $selectedStatus === 'active' ? 'selected' : '' ?>>Active</option>
-                        <option value="inactive" <?= $selectedStatus === 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                        <option value="active" selected>Active</option>
+                        <option value="inactive">Inactive</option>
                     </select>
                 </div>
 
