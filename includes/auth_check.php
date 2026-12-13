@@ -6,6 +6,6 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: /inventory-management/auth/login.php");
+    header("Location: /inventory_management/auth/login.php");
     exit();
 }

@@ -51,7 +51,7 @@
             </div>
 
             <!-- Logout -->
-            <a href="/inventory-management/auth/logout.php"
+            <a href="/inventory_management/auth/logout.php"
                class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2">
                 <i class="bi bi-box-arrow-right"></i>
                 <span class="d-none d-sm-inline">Logout</span>
