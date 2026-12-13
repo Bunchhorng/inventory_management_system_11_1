@@ -4,7 +4,7 @@
 function getDatabase() {
     $host = "localhost";
     $user = "root";
-    $pass = "";
+    $pass = "LAla@5678";
     $db_name = "inventory_management";
 
     $conn = mysqli_connect($host, $user, $pass, $db_name);
