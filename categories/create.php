@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $conn = getDatabase();
             $stmt = mysqli_prepare(
                 $conn,
-                'INSERT INTO categories (category_name, category_status) VALUES (?, ?)'
+                'INSERT INTO categories (category_name, STATUS) VALUES (?, ?)'
             );
             mysqli_stmt_bind_param($stmt, 'ss', $categoryName, $status);
             mysqli_stmt_execute($stmt);

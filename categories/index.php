@@ -57,10 +57,10 @@ require_once __DIR__ . '/../includes/functions.php';
                             Edit
                         </a>
 
-                        <button type="button"
-                                class="btn btn-danger btn-sm">
+                        <a href="/inventory_management/categories/delete.php?category_id=1"
+                           class="btn btn-danger btn-sm">
                             Delete
-                        </button>
+                        </a>
                     </td>
                 </tr>
 
