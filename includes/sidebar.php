@@ -1,4 +1,9 @@
 
+<?php
+$currentPage = basename($_SERVER['PHP_SELF']);
+$currentSection = basename(dirname($_SERVER['PHP_SELF']));
+?>
+
 <div class="bg-dark text-white d-flex flex-column flex-shrink-0 p-3 min-vh-100"
      style="width: 260px;">
 
@@ -27,7 +32,7 @@
 
             <li class="nav-item">
                 <a href="/inventory_management/dashboard.php"
-                   class="nav-link active d-flex align-items-center gap-3 py-3 px-3">
+                   class="nav-link <?= $currentPage === 'dashboard.php' ? 'active' : 'text-white' ?> d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-grid-1x2 fs-5"></i>
                     <span>Dashboard</span>
                 </a>
@@ -35,7 +40,7 @@
 
             <li class="nav-item">
                 <a href="/inventory_management/users/index.php"
-                   class="nav-link text-white d-flex align-items-center gap-3 py-3 px-3">
+                   class="nav-link <?= $currentSection === 'users' ? 'active' : 'text-white' ?> d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-people fs-5"></i>
                     <span>Users</span>
                 </a>
@@ -43,7 +48,7 @@
 
             <li class="nav-item">
                 <a href="/inventory_management/categories/index.php"
-                   class="nav-link text-white d-flex align-items-center gap-3 py-3 px-3">
+                   class="nav-link <?= $currentSection === 'categories' ? 'active' : 'text-white' ?> d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-folder2-open fs-5"></i>
                     <span>Categories</span>
                 </a>
@@ -51,7 +56,7 @@
 
             <li class="nav-item">
                 <a href="/inventory_management/products/index.php"
-                   class="nav-link text-white d-flex align-items-center gap-3 py-3 px-3">
+                   class="nav-link <?= $currentSection === 'products' ? 'active' : 'text-white' ?> d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-box-seam fs-5"></i>
                     <span>Products</span>
                 </a>
@@ -59,7 +64,7 @@
 
             <li class="nav-item">
                 <a href="/inventory_management/inventory/index.php"
-                   class="nav-link text-white d-flex align-items-center gap-3 py-3 px-3">
+                   class="nav-link <?= $currentSection === 'inventory' ? 'active' : 'text-white' ?> d-flex align-items-center gap-3 py-3 px-3">
                     <i class="bi bi-boxes fs-5"></i>
                     <span>Inventory</span>
                 </a>
