@@ -10,7 +10,7 @@ $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $categoryName = trim($_POST['category_name'] ?? '');
-    $status = $_POST['category_status'] ?? '';
+    $status = $_POST['STATUS'] ?? '';
 
     if ($categoryName === '' || strlen($categoryName) > 100 || !in_array($status, ['active', 'inactive'], true)) {
         $error = 'Please provide a category name (max 100 characters) and a valid status.';
@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $conn = getDatabase();
             $stmt = mysqli_prepare(
                 $conn,
-                'INSERT INTO categories (category_name, category_status) VALUES (?, ?)'
+                'INSERT INTO categories (category_name, STATUS) VALUES (?, ?)'
             );
             mysqli_stmt_bind_param($stmt, 'ss', $categoryName, $status);
             mysqli_stmt_execute($stmt);
@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$selectedStatus = $_POST['category_status'] ?? 'active';
+$selectedStatus = $_POST['STATUS'] ?? 'active';
 ?>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -85,13 +85,13 @@ $selectedStatus = $_POST['category_status'] ?? 'active';
 
                 <!-- Status -->
                 <div class="mb-4">
-                    <label for="category_status" class="form-label">
+                    <label for="STATUS" class="form-label">
                         Status
                     </label>
                     <select
                         class="form-select"
-                        id="category_status"
-                        name="category_status"
+                        id="STATUS"
+                        name="STATUS"
                         required
                     >
                         <option value="active" <?= $selectedStatus === 'active' ? 'selected' : '' ?>>Active</option>
