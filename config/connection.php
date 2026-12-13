@@ -1,20 +1,11 @@
 <?php
 
 function getDatabase() {
+    $host = "localhost";
+    $user = "root";
+    $pass = "LAla@5678";
+    $db_name = "inventory_management";
 
-    // Load environment variables
-    $env = parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW);
-
-    if ($env === false) {
-        die("Environment file not found.");
-    }
-
-    $host = $env['DB_HOST'];
-    $user = $env['DB_USER'];
-    $pass = $env['DB_PASS'];
-    $db_name = $env['DB_NAME'];
-
-    // Connect to database
     $conn = mysqli_connect($host, $user, $pass, $db_name);
 
     if (!$conn) {
