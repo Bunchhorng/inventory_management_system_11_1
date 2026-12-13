@@ -828,7 +828,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // SQL query
     $query = "INSERT INTO users
-              (user_name, email, password_hash)
+              (user_name, user_email, password_hash)
               VALUES (?, ?, ?)";
 
     try {
@@ -840,7 +840,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "sss",
             $name,
             $email,
-            $hashedPassword,
+            $hashedPassword
         );
 
         mysqli_stmt_execute($stmt);
@@ -848,7 +848,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         mysqli_close($conn);
 
         // Redirect to login
-        header("Location: auth/login.php");
+        header("Location: login.php");
         exit;
 
     } catch (mysqli_sql_exception $e) {

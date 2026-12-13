@@ -9,24 +9,23 @@
         exit;
     }
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST'){
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
 
         try {
-
             $conn = getDatabase();
 
             // Find user by email
             $query = "SELECT
                         user_id,
                         user_name,
-                        email,
+                        user_email,
                         password_hash,
-                        STATUS,
-                        ROLE
+                        user_status,
+                        user_role
                       FROM users
-                      WHERE email = ?
+                      WHERE user_email = ?
                       LIMIT 1";
 
             $stmt = mysqli_prepare($conn, $query);
@@ -54,47 +53,33 @@
                     $user['password_hash']
                 )
             ) {
-
                 // Check account status
-                if (strtolower($user['STATUS']) !== 'active') {
-
+                if (strtolower($user['user_status']) !== 'active') {
                     $error = "Your account is inactive.";
-
                 } else {
-
                     // Prevent session fixation
                     session_regenerate_id(true);
 
                     // Save user information
                     $_SESSION['user_id'] = $user['user_id'];
                     $_SESSION['user_name'] = $user['user_name'];
-                    $_SESSION['role'] = $user['ROLE'];
+                    $_SESSION['role'] = $user['user_role'];
 
                     // Redirect to dashboard
                     header("Location: ../dashboard.php");
                     exit;
                 }
-
             } else {
-
                 $error = "Invalid email or password.";
-
             }
-
         } catch (mysqli_sql_exception $e) {
-
             error_log($e->getMessage());
             $error = "Login failed. Please try again.";
-
         }
     }
 
-
-
-    
     include __DIR__ . '/../includes/header.php';
 ?>
-
 
 <style>
 /* ==========================================
@@ -351,6 +336,17 @@
     margin-bottom: 32px;
 }
 
+.sf-login-alert {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 9px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
 /* Form Fields */
 
 .sf-login-right .form-label {
@@ -591,52 +587,33 @@
 }
 </style>
 
-
-<!-- ==========================================
-     STOCKFLOW LOGIN PAGE
-========================================== -->
-
 <div class="sf-login-page">
 
     <div class="sf-login-container">
 
-        <!-- =====================================
-             LEFT SIDE - DESCRIPTION
-        ====================================== -->
-
+        <!-- LEFT SIDE - DESCRIPTION -->
         <div class="sf-login-left">
 
             <div>
 
-                <!-- Brand -->
                 <div class="sf-login-brand">
-
                     <div class="sf-login-brand-icon">
                         <i class="bi bi-box-seam"></i>
                     </div>
-
                     <span>StockFlow</span>
-
                 </div>
 
-
-                <!-- Main Content -->
                 <div class="sf-login-content">
 
                     <div class="sf-login-tag">
-
                         <i class="bi bi-stars"></i>
-
                         SMART INVENTORY MANAGEMENT
-
                     </div>
-
 
                     <h1>
                         Welcome back to
                         <span>StockFlow.</span>
                     </h1>
-
 
                     <p class="sf-login-description">
                         Your inventory, all in one place.
@@ -646,105 +623,68 @@
                         business running smoothly.
                     </p>
 
-
-                    <!-- Feature List -->
                     <div class="sf-login-features">
 
-                        <!-- Feature 1 -->
                         <div class="sf-login-feature">
-
                             <div class="sf-login-feature-icon">
                                 <i class="bi bi-box-seam"></i>
                             </div>
-
                             <div>
-
                                 <h3>Product Management</h3>
-
                                 <p>
                                     Keep your products organized
                                     and easy to manage.
                                 </p>
-
                             </div>
-
                         </div>
 
-
-                        <!-- Feature 2 -->
                         <div class="sf-login-feature">
-
                             <div class="sf-login-feature-icon">
                                 <i class="bi bi-bar-chart-line"></i>
                             </div>
-
                             <div>
-
                                 <h3>Stock Monitoring</h3>
-
                                 <p>
                                     Stay informed about stock
                                     levels and low-stock items.
                                 </p>
-
                             </div>
-
                         </div>
 
-
-                        <!-- Feature 3 -->
                         <div class="sf-login-feature">
-
                             <div class="sf-login-feature-icon">
                                 <i class="bi bi-folder2-open"></i>
                             </div>
-
                             <div>
-
                                 <h3>Organized Categories</h3>
-
                                 <p>
                                     Find and organize products
                                     using clear categories.
                                 </p>
-
                             </div>
-
                         </div>
 
                     </div>
 
-
-                    <!-- Stock Preview -->
                     <div class="sf-login-preview">
 
                         <div class="sf-login-preview-head">
-
                             <span class="sf-login-preview-title">
                                 Inventory Health
                             </span>
-
                             <span class="sf-login-preview-badge">
-
                                 <i class="bi bi-circle-fill me-1"></i>
-
                                 80% Healthy
-
                             </span>
-
                         </div>
-
 
                         <div class="sf-login-progress"
                              role="img"
                              aria-label="Sample stock health: 80 percent healthy, 15 percent low stock, 5 percent out of stock">
-
                             <span class="healthy"></span>
                             <span class="low"></span>
                             <span class="empty"></span>
-
                         </div>
-
 
                         <p class="sf-login-preview-text">
                             Sample inventory overview for illustration
@@ -756,58 +696,46 @@
 
             </div>
 
-
-            <!-- Footer -->
             <div class="sf-login-left-footer">
-
                 &copy; <?php echo date('Y'); ?> StockFlow.
                 Inventory Management System.
-
             </div>
 
         </div>
 
-
-        <!-- =====================================
-             RIGHT SIDE - LOGIN FORM
-        ====================================== -->
-
+        <!-- RIGHT SIDE - LOGIN FORM -->
         <div class="sf-login-right">
 
             <div class="sf-login-form-wrapper">
 
-                <!-- Form Header -->
                 <div class="sf-login-form-tag">
                     WELCOME BACK
                 </div>
 
-
                 <h2 class="sf-login-title">
                     Sign in to your account
                 </h2>
-
 
                 <p class="sf-login-subtitle">
                     Enter your email and password to
                     access your StockFlow workspace.
                 </p>
 
+                <?php if (!empty($error)): ?>
+                    <div class="sf-login-alert" role="alert">
+                        <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
+                    </div>
+                <?php endif; ?>
 
-                <!-- Login Form -->
                 <form method="post">
 
-                    <!-- Email -->
                     <div class="sf-login-field">
-
                         <label for="login-email"
                                class="form-label">
                             Email Address
                         </label>
-
                         <div class="sf-login-input">
-
                             <i class="bi bi-envelope"></i>
-
                             <input
                                 type="email"
                                 id="login-email"
@@ -817,24 +745,16 @@
                                 autocomplete="email"
                                 required
                             >
-
                         </div>
-
                     </div>
 
-
-                    <!-- Password -->
                     <div class="sf-login-field">
-
                         <label for="login-password"
                                class="form-label">
                             Password
                         </label>
-
                         <div class="sf-login-input sf-login-password">
-
                             <i class="bi bi-lock"></i>
-
                             <input
                                 type="password"
                                 id="login-password"
@@ -844,8 +764,6 @@
                                 autocomplete="current-password"
                                 required
                             >
-
-                            <!-- Show/Hide Password -->
                             <button
                                 type="button"
                                 class="sf-login-toggle"
@@ -856,51 +774,32 @@
                                 <i class="bi bi-eye"
                                    aria-hidden="true"></i>
                             </button>
-
                         </div>
-
                     </div>
 
-
-                    <!-- Submit Button -->
                     <button
                         type="submit"
                         class="sf-login-submit"
                     >
-
                         Sign In
-
                         <i class="bi bi-arrow-right"></i>
-
                     </button>
 
                 </form>
 
-
-                <!-- Register Link -->
                 <div class="sf-login-register">
-
                     Don't have an account?
-
                     <a href="register.php">
                         Create an account
                     </a>
-
                 </div>
 
-
-                <!-- Divider -->
                 <div class="sf-login-divider"></div>
 
-
-                <!-- Back Home -->
                 <a href="../index.php"
                    class="sf-login-back">
-
                     <i class="bi bi-arrow-left"></i>
-
                     Back to homepage
-
                 </a>
 
             </div>
@@ -910,11 +809,6 @@
     </div>
 
 </div>
-
-
-<!-- ==========================================
-     SHOW / HIDE PASSWORD
-========================================== -->
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {

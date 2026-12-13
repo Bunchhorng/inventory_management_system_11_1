@@ -2,12 +2,13 @@
 <?php
 
 function getDatabase() {
-    $host = "localhost";
+    $host = "127.0.0.1";
+    $port = 3307;
     $user = "root";
     $pass = "";
     $db_name = "inventory_management";
 
-    $conn = mysqli_connect($host, $user, $pass, $db_name);
+    $conn = mysqli_connect($host, $user, $pass, $db_name, $port);
 
     if (!$conn) {
         error_log("Database connection failed: " . mysqli_connect_error());
@@ -18,4 +19,3 @@ function getDatabase() {
 
     return $conn;
 }
-?>

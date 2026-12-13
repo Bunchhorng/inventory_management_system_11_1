@@ -1,10 +1,30 @@
-
 <?php
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/connection.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-// $conn = getDatabase();
+$products = [];
+$dbError = "";
+
+try {
+    $conn = getDatabase();
+    $sql = "SELECT pro_id, category_id, pro_name, decription, price, quantity, pro_status, created_at, updated_at
+            FROM products
+            ORDER BY pro_id ASC";
+    $result = mysqli_query($conn, $sql);
+    if ($result) {
+        while ($r = mysqli_fetch_assoc($result)) {
+            $products[] = $r;
+        }
+        mysqli_free_result($result);
+    }
+    if ($conn instanceof mysqli) {
+        mysqli_close($conn);
+    }
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    $dbError = "Could not load products from the database.";
+}
 ?>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -26,6 +46,18 @@ require_once __DIR__ . '/../includes/functions.php';
         </a>
     </div>
 
+    <?php if (isset($_GET['updated']) && $_GET['updated'] === '1'): ?>
+        <div class="alert alert-success mt-3" role="alert">
+            Product updated successfully.
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($dbError)): ?>
+        <div class="alert alert-danger mt-3" role="alert">
+            <?php echo htmlspecialchars($dbError, ENT_QUOTES, 'UTF-8'); ?>
+        </div>
+    <?php endif; ?>
+
     <div class="table-responsive">
         <table class="table table-bordered text-center mt-3 align-middle">
 
@@ -45,32 +77,44 @@ require_once __DIR__ . '/../includes/functions.php';
             </thead>
 
             <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>iPhone 15 Pro</td>
-                    <td>1</td>
-                    <td>Apple Smartphone</td>
-                    <td>$999.00</td>
-                    <td>20</td>
-                    <td>
-                        <span class="badge bg-success">
-                            Active
-                        </span>
-                    </td>
-                    <td>09 Dec 2026</td>
-                    <td>09 Dec 2026</td>
-                    <td>
-                        <a href="/inventory_management/products/update.php?pro_id=1"
-                           class="btn btn-warning btn-sm">
-                            Edit
-                        </a>
+                <?php if (empty($products)): ?>
+                    <tr>
+                        <td colspan="10" class="text-muted">No products found in database.</td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($products as $index => $row): ?>
+                        <?php
+                            $proId = (int)($row['pro_id'] ?? 0);
+                            $isActive = strtolower((string)($row['pro_status'] ?? '')) === 'active';
+                        ?>
+                        <tr>
+                            <td><?php echo $index + 1; ?></td>
+                            <td><?php echo htmlspecialchars((string)($row['pro_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars((string)($row['category_id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars((string)($row['decription'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td>$<?php echo number_format((float)($row['price'] ?? 0), 2); ?></td>
+                            <td><?php echo (int)($row['quantity'] ?? 0); ?></td>
+                            <td>
+                                <span class="badge <?php echo $isActive ? 'bg-success' : 'bg-secondary'; ?>">
+                                    <?php echo $isActive ? 'Active' : 'Inactive'; ?>
+                                </span>
+                            </td>
+                            <td><?php echo htmlspecialchars((string)($row['created_at'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars((string)($row['updated_at'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td>
+                                <a href="/inventory_management/products/update.php?pro_id=<?php echo $proId; ?>"
+                                   class="btn btn-warning btn-sm">
+                                    Edit
+                                </a>
 
-                        <button type="button"
-                                class="btn btn-danger btn-sm">
-                            Delete
-                        </button>
-                    </td>
-                </tr>
+                                <button type="button"
+                                        class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
 
         </table>
@@ -78,5 +122,3 @@ require_once __DIR__ . '/../includes/functions.php';
 
 </main>
 </div>
-
-
