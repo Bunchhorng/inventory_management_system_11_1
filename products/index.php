@@ -8,7 +8,7 @@ $dbError = "";
 
 try {
     $conn = getDatabase();
-    $sql = "SELECT pro_id, category_id, pro_name, decription, price, quantity, pro_status, created_at, updated_at
+    $sql = "SELECT pro_id, category_id, pro_name, decription, price, quantity, STATUS, created_at, updated_at
             FROM products
             ORDER BY pro_id ASC";
     $result = mysqli_query($conn, $sql);
@@ -85,7 +85,7 @@ try {
                     <?php foreach ($products as $index => $row): ?>
                         <?php
                             $proId = (int)($row['pro_id'] ?? 0);
-                            $isActive = strtolower((string)($row['pro_status'] ?? '')) === 'active';
+                            $isActive = strtolower((string)($row['STATUS'] ?? '')) === 'active';
                         ?>
                         <tr>
                             <td><?php echo $index + 1; ?></td>

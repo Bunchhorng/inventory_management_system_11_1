@@ -24,7 +24,7 @@ $pro_name = "";
 $decription = "";
 $price = "";
 $quantity = "";
-$pro_status = "";
+$status_val = "";
 $categories = [];
 
 try {
@@ -45,7 +45,7 @@ try {
         $decription = trim($_POST['decription'] ?? '');
         $price = trim($_POST['price'] ?? '');
         $quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
-        $pro_status = strtolower(trim($_POST['pro_status'] ?? ''));
+        $status_val = strtolower(trim($_POST['pro_status'] ?? ''));
 
         $allowed_statuses = ['active', 'inactive'];
 
@@ -55,7 +55,7 @@ try {
             $error = "Price must be a valid non-negative number.";
         } elseif ($quantity < 0) {
             $error = "Quantity cannot be negative.";
-        } elseif (!in_array($pro_status, $allowed_statuses, true)) {
+        } elseif (!in_array($status_val, $allowed_statuses, true)) {
             $error = "Please select a valid product status.";
         } else {
             $priceVal = number_format((float)$price, 2, '.', '');
@@ -69,7 +69,7 @@ try {
                                 decription = ?,
                                 price = ?,
                                 quantity = ?,
-                                pro_status = ?,
+                                STATUS = ?,
                                 updated_at = NOW()
                             WHERE pro_id = ?
                             LIMIT 1";
@@ -87,7 +87,7 @@ try {
                 $decription,
                 $priceVal,
                 $qtyVal,
-                $pro_status,
+                $status_val,
                 $pidVal
             );
 
@@ -102,7 +102,7 @@ try {
             exit;
         }
     } else {
-        $selectQuery = "SELECT pro_id, category_id, pro_name, decription, price, quantity, pro_status
+        $selectQuery = "SELECT pro_id, category_id, pro_name, decription, price, quantity, STATUS
                         FROM products
                         WHERE pro_id = ?
                         LIMIT 1";
@@ -131,7 +131,7 @@ try {
         $decription = $product['decription'] ?? '';
         $price = $product['price'] ?? '';
         $quantity = $product['quantity'] ?? 0;
-        $pro_status = strtolower($product['pro_status'] ?? '');
+        $status_val = strtolower($product['STATUS'] ?? '');
     }
 
     if (isset($conn) && $conn instanceof mysqli) {
@@ -270,9 +270,9 @@ try {
                             name="pro_status"
                             required
                         >
-                            <option value="" <?php echo $pro_status === '' ? 'selected' : ''; ?> disabled>Select status</option>
-                            <option value="active" <?php echo $pro_status === 'active' ? 'selected' : ''; ?>>Active</option>
-                            <option value="inactive" <?php echo $pro_status === 'inactive' ? 'selected' : ''; ?>>Inactive</option>
+                            <option value="" <?php echo $status_val === '' ? 'selected' : ''; ?> disabled>Select status</option>
+                            <option value="active" <?php echo $status_val === 'active' ? 'selected' : ''; ?>>Active</option>
+                            <option value="inactive" <?php echo $status_val === 'inactive' ? 'selected' : ''; ?>>Inactive</option>
                         </select>
                     </div>
 
