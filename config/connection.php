@@ -1,4 +1,3 @@
-
 <?php
 
 function getDatabase() {
@@ -18,4 +17,5 @@ function getDatabase() {
 
     return $conn;
 }
+
 ?>
