@@ -19,7 +19,7 @@ require_once __DIR__ . '/../includes/functions.php';
 
         <div class="d-flex justify-content-between">
             <h1 class="fw-bold">User List</h1>
-            <button class="btn btn-primary">+Add New User</button>
+            <a href="/../inventory_management/users/create.php" class="btn btn-primary align-content-center">+Add New User</a>
         </div>
         
         <table class="table table-bordered text-center mt-3 align-middle">
@@ -38,7 +38,7 @@ require_once __DIR__ . '/../includes/functions.php';
                 <td>staff</td>
                 <td>09 dec 2026</td>
                 <td>
-                    <button class="btn btn-warning">Edit</button>
+                    <a href="/../inventory_management/users/update.php" class="btn btn-warning">Edit</a>
                     <button class="btn btn-danger">Delete</button>
                 </td>
             </tr>
