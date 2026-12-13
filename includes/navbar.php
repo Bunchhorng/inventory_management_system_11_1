@@ -1,4 +1,3 @@
-
 <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm px-4 py-3 sticky-top z-3">
 
     <div class="container-fluid px-0">
@@ -33,26 +32,20 @@
             <div class="vr d-none d-sm-block"></div>
 
             <!-- Profile -->
-            <div class="d-flex align-items-center gap-2">
-
-                <div class="bg-primary bg-opacity-10 text-primary rounded-circle px-3 py-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                    style="width: 44px; height: 44px;">
                     <i class="bi bi-person-fill fs-5"></i>
                 </div>
-
-                <div class="d-none d-md-block">
-                    <div class="fw-semibold text-dark small">
-                        My Account
-                    </div>
-                    <small class="text-secondary">
-                        Inventory System
-                    </small>
+                <div class="overflow-hidden">
+                    <h6 class="fw-bold text-dark mb-0 text-truncate">My Account</h6>
+                    <small class="text-muted d-block text-truncate" style="font-size: 0.8rem;">Inventory System</small>
                 </div>
-
             </div>
 
             <!-- Logout -->
             <a href="/inventory_management/auth/logout.php"
-               class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2">
+                class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2">
                 <i class="bi bi-box-arrow-right"></i>
                 <span class="d-none d-sm-inline">Logout</span>
             </a>
