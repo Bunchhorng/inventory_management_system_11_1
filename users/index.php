@@ -11,7 +11,7 @@ try {
     $conn = getDatabase();
     $result = mysqli_query(
         $conn,
-        'SELECT user_id, user_name, email, ROLE, create_at
+        'SELECT user_id, user_name, email, ROLE, created_at
          FROM users
          ORDER BY user_id DESC'
     );
@@ -66,8 +66,8 @@ try {
                         <td><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($user['ROLE'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <?= !empty($user['create_at'])
-                                ? htmlspecialchars(date('d M Y', strtotime($user['create_at'])), ENT_QUOTES, 'UTF-8')
+                            <?= !empty($user['created_at'])
+                                ? htmlspecialchars(date('d M Y', strtotime($user['created_at'])), ENT_QUOTES, 'UTF-8')
                                 : '' ?>
                         </td>
                         <td>

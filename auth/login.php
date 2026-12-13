@@ -21,12 +21,12 @@
             $query = "SELECT
                         user_id,
                         user_name,
-                        user_email,
+                        email,
                         password_hash,
-                        user_status,
-                        user_role
+                        STATUS,
+                        ROLE
                       FROM users
-                      WHERE user_email = ?
+                      WHERE email = ?
                       LIMIT 1";
 
             $stmt = mysqli_prepare($conn, $query);
@@ -56,7 +56,7 @@
             ) {
 
                 // Check account status
-                if (strtolower($user['user_status']) !== 'active') {
+                if (strtolower($user['STATUS']) !== 'active') {
 
                     $error = "Your account is inactive.";
 
@@ -68,7 +68,7 @@
                     // Save user information
                     $_SESSION['user_id'] = $user['user_id'];
                     $_SESSION['user_name'] = $user['user_name'];
-                    $_SESSION['role'] = $user['user_role'];
+                    $_SESSION['role'] = $user['ROLE'];
 
                     // Redirect to dashboard
                     header("Location: ../dashboard.php");

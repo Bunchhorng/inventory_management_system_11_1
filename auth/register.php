@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $conn = getDatabase();
             $query = "INSERT INTO users
-                      (user_name, user_email, password_hash)
+                      (user_name, email, password_hash)
                       VALUES (?, ?, ?)";
             $stmt = mysqli_prepare($conn, $query);
             mysqli_stmt_bind_param($stmt, "sss", $name, $email, $hashedPassword);

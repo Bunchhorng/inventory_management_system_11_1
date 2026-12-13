@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         || !filter_var($email, FILTER_VALIDATE_EMAIL)
         || strlen($password) < 8
         || !in_array($status, ['active', 'inactive'], true)
-        || !in_array($role, ['admin', 'staff', 'teacher'], true)
+        || !in_array($role, ['admin', 'staff'], true)
     ) {
         $error = 'Please provide valid user details.';
     } else {
@@ -154,7 +154,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <option value="" selected disabled>Select role</option>
                         <option value="admin">Admin</option>
                         <option value="staff">Staff</option>
-                        <option value="teacher">Teacher</option>
                     </select>
                 </div>
 

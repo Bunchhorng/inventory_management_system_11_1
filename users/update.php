@@ -106,7 +106,6 @@ require_once __DIR__ . '/../includes/functions.php';
                         <option value="" selected disabled>Select role</option>
                         <option value="admin">Admin</option>
                         <option value="staff">Staff</option>
-                        <option value="teacher">Teacher</option>
                     </select>
                 </div>
 
