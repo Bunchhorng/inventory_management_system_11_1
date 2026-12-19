@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/connection.php';
@@ -11,7 +10,7 @@ try {
     $conn = getDatabase();
     $result = mysqli_query(
         $conn,
-        'SELECT user_id, user_name, email, ROLE, create_at
+        'SELECT user_id, user_name, email, ROLE, created_at
          FROM users
          ORDER BY user_id DESC'
     );
@@ -34,51 +33,53 @@ try {
 
     <main class="flex-grow-1 p-4">
 
-        <div class="d-flex justify-content-between">
-            <h1 class="fw-bold">User List</h1>
-            <a href="/../inventory_management/users/create.php" class="btn btn-primary align-content-center">+Add New User</a>
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="fw-bold mb-0">User List</h1>
+            <a href="/inventory_management/users/create.php" class="btn btn-primary">+ Add New User</a>
         </div>
-        
+
         <table class="table table-bordered text-center mt-3 align-middle">
-            <tr>
-                <th>#</th>
-                <th>username</th>
-                <th>Email</th>
-                <th>role</th>
-                <th>created</th>
-                <th>Action</th>
-            </tr>
-            <?php if ($userListError !== ''): ?>
+            <thead>
                 <tr>
-                    <td colspan="6" class="text-danger">
-                        <?= htmlspecialchars($userListError, ENT_QUOTES, 'UTF-8') ?>
-                    </td>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Created</th>
+                    <th>Action</th>
                 </tr>
-            <?php elseif (empty($users)): ?>
-                <tr>
-                    <td colspan="6">No users found.</td>
-                </tr>
-            <?php else: ?>
-                <?php foreach ($users as $index => $user): ?>
+            </thead>
+            <tbody>
+                <?php if ($userListError !== ''): ?>
                     <tr>
-                        <td><?= $index + 1 ?></td>
-                        <td><?= htmlspecialchars($user['user_name'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars($user['ROLE'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td>
-                            <?= !empty($user['create_at'])
-                                ? htmlspecialchars(date('d M Y', strtotime($user['create_at'])), ENT_QUOTES, 'UTF-8')
-                                : '' ?>
-                        </td>
-                        <td>
-                            <a href="/../inventory_management/users/update.php" class="btn btn-warning">Edit</a>
-                            <button class="btn btn-danger">Delete</button>
+                        <td colspan="6" class="text-danger">
+                            <?= htmlspecialchars($userListError, ENT_QUOTES, 'UTF-8') ?>
                         </td>
                     </tr>
-                <?php endforeach; ?>
-            <?php endif; ?>
+                <?php elseif (empty($users)): ?>
+                    <tr>
+                        <td colspan="6">No users found.</td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($users as $index => $user): ?>
+                        <tr>
+                            <td><?= $index + 1 ?></td>
+                            <td><?= htmlspecialchars($user['user_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars($user['ROLE'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td>
+                                <?= !empty($user['created_at'])
+                                    ? htmlspecialchars(date('d M Y', strtotime($user['created_at'])), ENT_QUOTES, 'UTF-8')
+                                    : '' ?>
+                            </td>
+                            <td>
+                                <a href="/inventory_management/users/update.php?id=<?= (int) $user['user_id'] ?>" class="btn btn-warning btn-sm">Edit</a>
+                                <button type="button" class="btn btn-danger btn-sm">Delete</button>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
         </table>
     </main>
 </div>
-
-
