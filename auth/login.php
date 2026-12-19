@@ -4,6 +4,8 @@
     require_once __DIR__ . '/../config/connection.php';
 
     $error = "";
+    $email = "";
+
     if (isset($_SESSION['user_id'])) {
         header("Location: ../dashboard.php");
         exit;
@@ -13,68 +15,78 @@
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        try {
-            $conn = getDatabase();
+        if ($email === '' || $password === '') {
+            $error = "Please enter both email and password.";
+        } else {
+            $conn = null;
 
-            // Find user by email
-            $query = "SELECT
-                        user_id,
-                        user_name,
-                        user_email,
-                        password_hash,
-                        user_status,
-                        user_role
-                      FROM users
-                      WHERE user_email = ?
-                      LIMIT 1";
+            try {
+                $conn = getDatabase();
 
-            $stmt = mysqli_prepare($conn, $query);
+                // Find user by email (matches phpMyAdmin columns)
+                $query = "SELECT
+                            user_id,
+                            user_name,
+                            email,
+                            password_hash,
+                            STATUS,
+                            ROLE
+                          FROM users
+                          WHERE email = ?
+                          LIMIT 1";
 
-            mysqli_stmt_bind_param(
-                $stmt,
-                "s",
-                $email
-            );
+                $stmt = mysqli_prepare($conn, $query);
 
-            mysqli_stmt_execute($stmt);
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    "s",
+                    $email
+                );
 
-            $result = mysqli_stmt_get_result($stmt);
+                mysqli_stmt_execute($stmt);
 
-            $user = mysqli_fetch_assoc($result);
+                $result = mysqli_stmt_get_result($stmt);
 
-            mysqli_stmt_close($stmt);
-            mysqli_close($conn);
+                $user = mysqli_fetch_assoc($result);
 
-            // Verify email and password
-            if (
-                $user &&
-                password_verify(
-                    $password,
-                    $user['password_hash']
-                )
-            ) {
-                // Check account status
-                if (strtolower($user['user_status']) !== 'active') {
-                    $error = "Your account is inactive.";
+                mysqli_stmt_close($stmt);
+                mysqli_close($conn);
+                $conn = null;
+
+                // Verify email and password
+                if (
+                    $user &&
+                    password_verify(
+                        $password,
+                        $user['password_hash']
+                    )
+                ) {
+                    // Check account status
+                    if (strtolower((string) $user['STATUS']) !== 'active') {
+                        $error = "Your account is inactive.";
+                    } else {
+                        // Prevent session fixation
+                        session_regenerate_id(true);
+
+                        // Save user information
+                        $_SESSION['user_id'] = $user['user_id'];
+                        $_SESSION['user_name'] = $user['user_name'];
+                        $_SESSION['role'] = $user['ROLE'];
+
+                        // Redirect to dashboard
+                        header("Location: ../dashboard.php");
+                        exit;
+                    }
                 } else {
-                    // Prevent session fixation
-                    session_regenerate_id(true);
-
-                    // Save user information
-                    $_SESSION['user_id'] = $user['user_id'];
-                    $_SESSION['user_name'] = $user['user_name'];
-                    $_SESSION['role'] = $user['user_role'];
-
-                    // Redirect to dashboard
-                    header("Location: ../dashboard.php");
-                    exit;
+                    $error = "Invalid email or password.";
                 }
-            } else {
-                $error = "Invalid email or password.";
+            } catch (mysqli_sql_exception $e) {
+                if ($conn instanceof mysqli) {
+                    mysqli_close($conn);
+                }
+                error_log($e->getMessage());
+                $error = "Login failed. Please try again.";
             }
-        } catch (mysqli_sql_exception $e) {
-            error_log($e->getMessage());
-            $error = "Login failed. Please try again.";
         }
     }
 
@@ -742,6 +754,7 @@
                                 name="email"
                                 class="form-control"
                                 placeholder="you@example.com"
+                                value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>"
                                 autocomplete="email"
                                 required
                             >

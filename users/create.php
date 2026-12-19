@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $conn = getDatabase();
 
             // Check if email already exists
-            $checkQuery = "SELECT user_id FROM users WHERE user_email = ? LIMIT 1";
+            $checkQuery = "SELECT user_id FROM users WHERE email = ? LIMIT 1";
             $checkStmt = mysqli_prepare($conn, $checkQuery);
             mysqli_stmt_bind_param($checkStmt, "s", $email);
             mysqli_stmt_execute($checkStmt);
@@ -50,10 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $insertQuery = "INSERT INTO users (
                                     user_name,
-                                    user_email,
+                                    email,
                                     password_hash,
-                                    user_status,
-                                    user_role
+                                    STATUS,
+                                    ROLE
                                 ) VALUES (?, ?, ?, ?, ?)";
 
                 $insertStmt = mysqli_prepare($conn, $insertQuery);
@@ -195,7 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <!-- Buttons -->
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="/../inventory_management/users/index.php" class="btn btn-secondary">
+                        <a href="index.php" class="btn btn-secondary">
                             Cancel
                         </a>
                         <button type="submit" class="btn btn-primary">
@@ -210,5 +210,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     </main>
 </div>
-
-

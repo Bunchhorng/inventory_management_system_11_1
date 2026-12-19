@@ -1,7 +1,53 @@
 <?php
-    include __DIR__ . '/../includes/header.php';
-?>
+require_once __DIR__ . '/../config/connection.php';
 
+$error = '';
+$username = '';
+$email = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim($_POST['username'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if (
+        $username === '' ||
+        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        strlen($username) > 100 ||
+        strlen($email) > 150 ||
+        strlen($password) < 8
+    ) {
+        $error = 'Please enter valid registration details. Password must be at least 8 characters.';
+    } else {
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        $conn = getDatabase();
+
+        $query = "INSERT INTO users (user_name, email, password_hash, STATUS, ROLE)
+                  VALUES (?, ?, ?, 'active', 'staff')";
+
+        try {
+            $stmt = mysqli_prepare($conn, $query);
+            mysqli_stmt_bind_param($stmt, 'sss', $username, $email, $hashedPassword);
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_close($stmt);
+            mysqli_close($conn);
+
+            header('Location: login.php');
+            exit;
+        } catch (mysqli_sql_exception $e) {
+            mysqli_close($conn);
+            if ($e->getCode() == 1062) {
+                $error = 'An account with that email already exists.';
+            } else {
+                error_log($e->getMessage());
+                $error = 'Registration failed. Please try again.';
+            }
+        }
+    }
+}
+
+include __DIR__ . '/../includes/header.php';
+?>
 
 <style>
 /* ==========================================
@@ -253,7 +299,7 @@
     font-size: 14px;
     color: #64748b;
     line-height: 1.7;
-    margin-bottom: 32px;
+    margin-bottom: 24px;
 }
 
 /* Form Fields */
@@ -393,7 +439,6 @@
 ========================================== */
 
 @media (max-width: 991.98px) {
-
     .sf-register-container {
         grid-template-columns: 43% 57%;
     }
@@ -412,7 +457,6 @@
 }
 
 @media (max-width: 767.98px) {
-
     .sf-register-page {
         padding: 20px 12px;
         align-items: flex-start;
@@ -459,7 +503,6 @@
 }
 
 @media (max-width: 400px) {
-
     .sf-register-brand {
         font-size: 20px;
     }
@@ -474,38 +517,20 @@
 }
 </style>
 
-
-<!-- ==========================================
-     STOCKFLOW REGISTER PAGE
-========================================== -->
-
 <div class="sf-register-page">
-
     <div class="sf-register-container">
 
-        <!-- =====================================
-             LEFT SIDE - DESCRIPTION
-        ====================================== -->
-
+        <!-- LEFT SIDE -->
         <div class="sf-register-left">
-
             <div>
-
-                <!-- Brand -->
                 <div class="sf-register-brand">
-
                     <div class="sf-register-brand-icon">
                         <i class="bi bi-box-seam"></i>
                     </div>
-
                     <span>StockFlow</span>
-
                 </div>
 
-
-                <!-- Main Content -->
                 <div class="sf-register-content">
-
                     <div class="sf-register-tag">
                         <i class="bi bi-stars"></i>
                         SMART INVENTORY MANAGEMENT
@@ -524,207 +549,123 @@
                         everything from one simple workspace.
                     </p>
 
-
-                    <!-- Features -->
                     <div class="sf-register-features">
-
-                        <!-- Product Management -->
                         <div class="sf-register-feature">
-
                             <div class="sf-register-feature-icon">
                                 <i class="bi bi-box-seam"></i>
                             </div>
-
                             <div>
                                 <h3>Product Management</h3>
-
-                                <p>
-                                    Organize all your products
-                                    in one place.
-                                </p>
+                                <p>Organize all your products in one place.</p>
                             </div>
-
                         </div>
 
-
-                        <!-- Stock Monitoring -->
                         <div class="sf-register-feature">
-
                             <div class="sf-register-feature-icon">
                                 <i class="bi bi-bar-chart-line"></i>
                             </div>
-
                             <div>
                                 <h3>Stock Monitoring</h3>
-
-                                <p>
-                                    Track inventory levels
-                                    and identify low stock.
-                                </p>
+                                <p>Track inventory levels and identify low stock.</p>
                             </div>
-
                         </div>
 
-
-                        <!-- Categories -->
                         <div class="sf-register-feature">
-
                             <div class="sf-register-feature-icon">
                                 <i class="bi bi-folder2-open"></i>
                             </div>
-
                             <div>
                                 <h3>Organized Categories</h3>
-
-                                <p>
-                                    Keep products grouped
-                                    and easy to find.
-                                </p>
+                                <p>Keep products grouped and easy to find.</p>
                             </div>
-
                         </div>
-
                     </div>
 
-
-                    <!-- Stock Preview -->
                     <div class="sf-register-preview">
-
                         <div class="sf-register-preview-head">
-
-                            <span class="sf-register-preview-title">
-                                Inventory Health
-                            </span>
-
+                            <span class="sf-register-preview-title">Inventory Health</span>
                             <span class="sf-register-preview-badge">
                                 <i class="bi bi-circle-fill me-1"></i>
                                 80% Healthy
                             </span>
-
                         </div>
 
                         <div class="sf-register-progress"
                              role="img"
                              aria-label="Sample stock health: 80 percent healthy, 15 percent low stock, 5 percent out of stock">
-
                             <span class="healthy"></span>
                             <span class="low"></span>
                             <span class="empty"></span>
-
                         </div>
 
                         <p class="sf-register-preview-text">
                             Sample inventory overview for illustration
                         </p>
-
                     </div>
-
                 </div>
-
             </div>
 
-
-            <!-- Footer -->
             <div class="sf-register-left-footer">
                 &copy; <?php echo date('Y'); ?> StockFlow.
                 Inventory Management System.
             </div>
-
         </div>
 
-
-        <!-- =====================================
-             RIGHT SIDE - REGISTER FORM
-        ====================================== -->
-
+        <!-- RIGHT SIDE -->
         <div class="sf-register-right">
-
             <div class="sf-register-form-wrapper">
-
-                <!-- Form Heading -->
-                <div class="sf-register-form-tag">
-                    GET STARTED
-                </div>
-
-                <h2 class="sf-register-title">
-                    Create an account
-                </h2>
-
+                <div class="sf-register-form-tag">GET STARTED</div>
+                <h2 class="sf-register-title">Create an account</h2>
                 <p class="sf-register-subtitle">
                     Enter your details below to create
                     your StockFlow account.
                 </p>
 
+                <?php if ($error !== ''): ?>
+                    <div class="alert alert-danger" role="alert">
+                        <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
+                    </div>
+                <?php endif; ?>
 
-                <!-- Register Form -->
                 <form method="post">
-
-                    <!-- Username -->
                     <div class="sf-register-field">
-
-                        <label for="username"
-                               class="form-label">
-                            Username
-                        </label>
-
+                        <label for="username" class="form-label">Username</label>
                         <div class="sf-register-input">
-
                             <i class="bi bi-person"></i>
-
                             <input
                                 type="text"
                                 id="username"
                                 name="username"
                                 class="form-control"
                                 placeholder="Enter your username"
+                                value="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>"
                                 autocomplete="username"
                                 required
                             >
-
                         </div>
-
                     </div>
 
-
-                    <!-- Email Address -->
                     <div class="sf-register-field">
-
-                        <label for="email"
-                               class="form-label">
-                            Email Address
-                        </label>
-
+                        <label for="email" class="form-label">Email Address</label>
                         <div class="sf-register-input">
-
                             <i class="bi bi-envelope"></i>
-
                             <input
                                 type="email"
                                 id="email"
                                 name="email"
                                 class="form-control"
                                 placeholder="you@example.com"
+                                value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>"
                                 autocomplete="email"
                                 required
                             >
-
                         </div>
-
                     </div>
 
-
-                    <!-- Password -->
                     <div class="sf-register-field">
-
-                        <label for="password"
-                               class="form-label">
-                            Password
-                        </label>
-
+                        <label for="password" class="form-label">Password</label>
                         <div class="sf-register-input">
-
                             <i class="bi bi-lock"></i>
-
                             <input
                                 type="password"
                                 id="password"
@@ -735,131 +676,31 @@
                                 minlength="8"
                                 required
                             >
-
                         </div>
-
                         <p class="sf-register-hint">
-                            Password must be at least
-                            8 characters long.
+                            Password must be at least 8 characters long.
                         </p>
-
                     </div>
 
-
-                    <!-- Submit Button -->
-                    <button
-                        type="submit"
-                        class="sf-register-submit"
-                    >
-
+                    <button type="submit" class="sf-register-submit">
                         Create Account
-
                         <i class="bi bi-arrow-right"></i>
-
                     </button>
-
                 </form>
 
-
-                <!-- Login Link -->
                 <div class="sf-register-login">
-
                     Already have an account?
-
-                    <a href="login.php">
-                        Sign In
-                    </a>
-
+                    <a href="login.php">Sign In</a>
                 </div>
 
-
-                <!-- Divider -->
                 <div class="sf-register-divider"></div>
 
-
-                <!-- Back to Home -->
-                <a href="../index.php"
-                   class="sf-register-back">
-
+                <a href="../index.php" class="sf-register-back">
                     <i class="bi bi-arrow-left"></i>
-
                     Back to homepage
-
                 </a>
-
             </div>
-
         </div>
 
     </div>
-
 </div>
-
-
-<?php
-
-require_once __DIR__ . '/../config/connection.php';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $name = trim($_POST['username'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    // Validate input
-    if (
-        $name === '' ||
-        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-        strlen($name) > 100 ||
-        strlen($email) > 150 ||
-        strlen($password) < 8
-    ) {
-        die("Please enter valid registration details. Password must be at least 8 characters.");
-    }
-
-    // Hash password
-    $hashedPassword = password_hash(
-        $password,
-        PASSWORD_DEFAULT
-    );
-
-    // Database connection
-    $conn = getDatabase();
-
-    // SQL query
-    $query = "INSERT INTO users
-              (user_name, user_email, password_hash)
-              VALUES (?, ?, ?)";
-
-    try {
-
-        $stmt = mysqli_prepare($conn, $query);
-
-        mysqli_stmt_bind_param(
-            $stmt,
-            "sss",
-            $name,
-            $email,
-            $hashedPassword
-        );
-
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-        mysqli_close($conn);
-
-        // Redirect to login
-        header("Location: login.php");
-        exit;
-
-    } catch (mysqli_sql_exception $e) {
-
-        if ($e->getCode() == 1062) {
-            echo "Email already exists!";
-        } else {
-            error_log($e->getMessage());
-            echo "Registration failed. Please try again.";
-        }
-
-    }
-}
-?>
