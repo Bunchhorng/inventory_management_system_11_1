@@ -1,4 +1,82 @@
 <?php
+    session_start();
+
+    require_once __DIR__ . '/../config/connection.php';
+
+    $error = "";
+    $username = "";
+    $email = "";
+
+    if (isset($_SESSION['user_id'])) {
+        header("Location: ../dashboard.php");
+        exit;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $username = trim($_POST['username'] ?? '');
+        $email    = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if (
+            $username === '' ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+            strlen($username) > 100 ||
+            strlen($email) > 150 ||
+            strlen($password) < 8
+        ) {
+            $error = "Please enter valid registration details. Password must be at least 8 characters.";
+        } else {
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+            $conn = null;
+            $stmt = null;
+
+            try {
+                $conn = getDatabase();
+
+                if (!($conn instanceof mysqli)) {
+                    throw new RuntimeException("Database connection is invalid.");
+                }
+
+                $query = "INSERT INTO users
+                          (user_name, email, password_hash)
+                          VALUES (?, ?, ?)";
+
+                $stmt = mysqli_prepare($conn, $query);
+                if ($stmt === false) {
+                    throw new RuntimeException("Failed to prepare statement: " . mysqli_error($conn));
+                }
+
+                if (!mysqli_stmt_bind_param($stmt, "sss", $username, $email, $hashedPassword)) {
+                    throw new RuntimeException("Failed to bind parameters: " . mysqli_stmt_error($stmt));
+                }
+
+                if (!mysqli_stmt_execute($stmt)) {
+                    throw new RuntimeException("Failed to execute query: " . mysqli_stmt_error($stmt));
+                }
+
+                header("Location: login.php");
+                exit;
+            } catch (mysqli_sql_exception $e) {
+                if ((int) $e->getCode() === 1062) {
+                    $error = "Email already exists!";
+                } else {
+                    error_log("Registration SQL error: " . $e->getMessage());
+                    $error = "Registration failed. Please try again.";
+                }
+            } catch (Throwable $e) {
+                error_log("Registration error: " . $e->getMessage());
+                $error = "Registration failed. Please try again.";
+            } finally {
+                if ($stmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($stmt);
+                }
+                if ($conn instanceof mysqli) {
+                    mysqli_close($conn);
+                }
+            }
+        }
+    }
+
     include __DIR__ . '/../includes/header.php';
 ?>
 
@@ -18,8 +96,6 @@
                  "Segoe UI", sans-serif;
 }
 
-/* Main Layout */
-
 .sf-register-container {
     width: 100%;
     max-width: 1150px;
@@ -33,10 +109,6 @@
     box-shadow: 0 20px 60px rgba(15, 23, 42, 0.07);
 }
 
-/* ==========================================
-   LEFT SIDE
-========================================== */
-
 .sf-register-left {
     background: #10223c;
     color: #ffffff;
@@ -45,8 +117,6 @@
     flex-direction: column;
     justify-content: space-between;
 }
-
-/* Branding */
 
 .sf-register-brand {
     display: flex;
@@ -67,8 +137,6 @@
     justify-content: center;
     font-size: 21px;
 }
-
-/* Description */
 
 .sf-register-content {
     margin: 65px 0 40px;
@@ -108,8 +176,6 @@
     margin-bottom: 30px;
 }
 
-/* Feature List */
-
 .sf-register-features {
     display: flex;
     flex-direction: column;
@@ -148,8 +214,6 @@
     margin: 0;
     line-height: 1.6;
 }
-
-/* Sample Stock Preview */
 
 .sf-register-preview {
     margin-top: 35px;
@@ -215,10 +279,6 @@
     margin-top: 30px;
 }
 
-/* ==========================================
-   RIGHT SIDE
-========================================== */
-
 .sf-register-right {
     padding: 55px 65px;
     display: flex;
@@ -255,7 +315,16 @@
     margin-bottom: 24px;
 }
 
-/* Form Fields */
+.sf-register-alert {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 9px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
 
 .sf-register-right .form-label {
     font-size: 13px;
@@ -285,8 +354,6 @@
     box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
     outline: none;
 }
-
-/* Input With Icon */
 
 .sf-register-input {
     position: relative;
@@ -320,8 +387,6 @@
     color: #94a3b8;
 }
 
-/* Submit Button */
-
 .sf-register-submit {
     width: 100%;
     height: 49px;
@@ -344,8 +409,6 @@
     color: #ffffff;
 }
 
-/* Login Link */
-
 .sf-register-login {
     text-align: center;
     margin-top: 25px;
@@ -363,15 +426,11 @@
     text-decoration: underline;
 }
 
-/* Divider */
-
 .sf-register-divider {
     height: 1px;
     background: #e2e8f0;
     margin: 28px 0 22px;
 }
-
-/* Back Home */
 
 .sf-register-back {
     display: flex;
@@ -386,10 +445,6 @@
 .sf-register-back:hover {
     color: #2563eb;
 }
-
-/* ==========================================
-   RESPONSIVE DESIGN
-========================================== */
 
 @media (max-width: 991.98px) {
     .sf-register-container {
@@ -574,6 +629,11 @@
                     your StockFlow account.
                 </p>
 
+                <?php if (!empty($error)): ?>
+                    <div class="sf-register-alert" role="alert">
+                        <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
+                    </div>
+                <?php endif; ?>
 
                 <form method="post">
                     <div class="sf-register-field">
@@ -652,72 +712,3 @@
 
     </div>
 </div>
-
-
-<?php
-
-require_once __DIR__ . '/../config/connection.php';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $name = trim($_POST['username'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    // Validate input
-    if (
-        $name === '' ||
-        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-        strlen($name) > 100 ||
-        strlen($email) > 150 ||
-        strlen($password) < 8
-    ) {
-        die("Please enter valid registration details. Password must be at least 8 characters.");
-    }
-
-    // Hash password
-    $hashedPassword = password_hash(
-        $password,
-        PASSWORD_DEFAULT
-    );
-
-    // Database connection
-    $conn = getDatabase();
-
-    // SQL query
-    $query = "INSERT INTO users
-              (user_name, email, password_hash)
-              VALUES (?, ?, ?)";
-
-    try {
-
-        $stmt = mysqli_prepare($conn, $query);
-
-        mysqli_stmt_bind_param(
-            $stmt,
-            "sss",
-            $name,
-            $email,
-            $hashedPassword,
-        );
-
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-        mysqli_close($conn);
-
-        // Redirect to login
-        header("Location: auth/login.php");
-        exit;
-
-    } catch (mysqli_sql_exception $e) {
-
-        if ($e->getCode() == 1062) {
-            echo "Email already exists!";
-        } else {
-            error_log($e->getMessage());
-            echo "Registration failed. Please try again.";
-        }
-
-    }
-}
-?>

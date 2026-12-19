@@ -17,65 +17,72 @@
 
         if ($email === '' || $password === '') {
             $error = "Please enter both email and password.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = "Please enter a valid email address.";
         } else {
             $conn = null;
+            $stmt = null;
 
             try {
                 $conn = getDatabase();
 
-            // Find user by email
-            $query = "SELECT
-                        user_id,
-                        user_name,
-                        email,
-                        password_hash,
-                        STATUS,
-                        ROLE
-                      FROM users
-                      WHERE email = ?
-                      LIMIT 1";
+                if (!($conn instanceof mysqli)) {
+                    throw new RuntimeException("Database connection is invalid.");
+                }
+
+                // Find user by email
+                $query = "SELECT
+                            user_id,
+                            user_name,
+                            email,
+                            password_hash,
+                            STATUS,
+                            ROLE
+                          FROM users
+                          WHERE email = ?
+                          LIMIT 1";
 
                 $stmt = mysqli_prepare($conn, $query);
+                if ($stmt === false) {
+                    throw new RuntimeException("Failed to prepare statement: " . mysqli_error($conn));
+                }
 
-                mysqli_stmt_bind_param(
-                    $stmt,
-                    "s",
-                    $email
-                );
+                if (!mysqli_stmt_bind_param($stmt, "s", $email)) {
+                    throw new RuntimeException("Failed to bind parameters: " . mysqli_stmt_error($stmt));
+                }
 
-                mysqli_stmt_execute($stmt);
+                if (!mysqli_stmt_execute($stmt)) {
+                    throw new RuntimeException("Failed to execute query: " . mysqli_stmt_error($stmt));
+                }
 
                 $result = mysqli_stmt_get_result($stmt);
+                if ($result === false) {
+                    throw new RuntimeException("Failed to fetch result set: " . mysqli_stmt_error($stmt));
+                }
 
                 $user = mysqli_fetch_assoc($result);
+                mysqli_free_result($result);
 
-                mysqli_stmt_close($stmt);
-                mysqli_close($conn);
-                $conn = null;
+                $status = $user['STATUS'] ?? $user['status'] ?? '';
+                $role   = $user['ROLE']   ?? $user['role']   ?? '';
 
-            // Verify email and password
-            if (
-                $user &&
-                password_verify(
-                    $password,
-                    $user['password_hash']
-                )
-            ) {
+                // Verify email and password
+                if (
+                    $user &&
+                    !empty($user['password_hash']) &&
+                    password_verify($password, $user['password_hash'])
+                ) {
+                    // Check account status
+                    if (strtolower((string) $status) !== 'active') {
+                        $error = "Your account is inactive.";
+                    } else {
+                        // Prevent session fixation
+                        session_regenerate_id(true);
 
-                // Check account status
-                if (strtolower($user['STATUS']) !== 'active') {
-
-                    $error = "Your account is inactive.";
-
-                } else {
-
-                    // Prevent session fixation
-                    session_regenerate_id(true);
-
-                    // Save user information
-                    $_SESSION['user_id'] = $user['user_id'];
-                    $_SESSION['user_name'] = $user['user_name'];
-                    $_SESSION['role'] = $user['ROLE'];
+                        // Save user information
+                        $_SESSION['user_id']   = $user['user_id'];
+                        $_SESSION['user_name'] = $user['user_name'];
+                        $_SESSION['role']      = $role;
 
                         // Redirect to dashboard
                         header("Location: ../dashboard.php");
@@ -84,12 +91,16 @@
                 } else {
                     $error = "Invalid email or password.";
                 }
-            } catch (mysqli_sql_exception $e) {
+            } catch (Throwable $e) {
+                error_log("Login error: " . $e->getMessage());
+                $error = "Login failed. Please try again.";
+            } finally {
+                if ($stmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($stmt);
+                }
                 if ($conn instanceof mysqli) {
                     mysqli_close($conn);
                 }
-                error_log($e->getMessage());
-                $error = "Login failed. Please try again.";
             }
         }
     }

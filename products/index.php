@@ -5,6 +5,7 @@ require_once __DIR__ . '/../includes/functions.php';
 
 $products = [];
 $dbError = "";
+$conn = null;
 
 try {
     $conn = getDatabase();
@@ -18,12 +19,13 @@ try {
         }
         mysqli_free_result($result);
     }
-    if ($conn instanceof mysqli) {
-        mysqli_close($conn);
-    }
 } catch (Throwable $e) {
     error_log($e->getMessage());
     $dbError = "Could not load products from the database.";
+} finally {
+    if ($conn instanceof mysqli) {
+        mysqli_close($conn);
+    }
 }
 ?>
 
@@ -52,6 +54,12 @@ try {
         </div>
     <?php endif; ?>
 
+    <?php if (isset($_GET['deleted']) && $_GET['deleted'] === '1'): ?>
+        <div class="alert alert-success mt-3" role="alert">
+            Product deleted successfully.
+        </div>
+    <?php endif; ?>
+
     <?php if (!empty($dbError)): ?>
         <div class="alert alert-danger mt-3" role="alert">
             <?php echo htmlspecialchars($dbError, ENT_QUOTES, 'UTF-8'); ?>
@@ -77,30 +85,50 @@ try {
             </thead>
 
             <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>iPhone 15 Pro</td>
-                    <td>1</td>
-                    <td>Apple Smartphone</td>
-                    <td>$999.00</td>
-                    <td>20</td>
-                    <td>
-                        <span class="badge bg-success">
-                            Active
-                        </span>
-                    </td>
-                    <td>09 Dec 2026</td>
-                    <td>09 Dec 2026</td>
-                    <td>
-                        <a href="/inventory_management/products/update.php?pro_id=1"
-                           class="btn btn-warning btn-sm">
-                            Edit
-                        </a>
+                <?php if (empty($products)): ?>
+                    <tr>
+                        <td colspan="10" class="text-muted py-4">
+                            No products found.
+                        </td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($products as $index => $product): ?>
+                        <?php
+                            $proId       = (int) ($product['pro_id'] ?? 0);
+                            $statusRaw   = (string) ($product['STATUS'] ?? $product['status'] ?? '');
+                            $isActive    = strtolower($statusRaw) === 'active';
+                            $createdAt   = !empty($product['created_at']) ? date('d M Y', strtotime((string) $product['created_at'])) : '-';
+                            $updatedAt   = !empty($product['updated_at']) ? date('d M Y', strtotime((string) $product['updated_at'])) : '-';
+                        ?>
+                        <tr>
+                            <td><?php echo $index + 1; ?></td>
+                            <td><?php echo htmlspecialchars((string) ($product['pro_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars((string) ($product['category_id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars((string) ($product['decription'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td>$<?php echo number_format((float) ($product['price'] ?? 0), 2); ?></td>
+                            <td><?php echo (int) ($product['quantity'] ?? 0); ?></td>
+                            <td>
+                                <span class="badge <?php echo $isActive ? 'bg-success' : 'bg-secondary'; ?>">
+                                    <?php echo htmlspecialchars($statusRaw !== '' ? $statusRaw : 'Unknown', ENT_QUOTES, 'UTF-8'); ?>
+                                </span>
+                            </td>
+                            <td><?php echo htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars($updatedAt, ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td>
+                                <a href="/inventory_management/products/update.php?pro_id=<?php echo $proId; ?>"
+                                   class="btn btn-warning btn-sm">
+                                    Edit
+                                </a>
 
-                                <button type="button"
-                                        class="btn btn-danger btn-sm">
-                                    Delete
-                                </button>
+                                <form action="/inventory_management/products/delete.php"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Delete this product?');">
+                                    <input type="hidden" name="pro_id" value="<?php echo $proId; ?>">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Delete
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>
