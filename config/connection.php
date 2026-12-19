@@ -3,7 +3,7 @@
 function getDatabase() {
     $host = "localhost";
     $user = "root";
-    $pass = "neng2025#$!";
+    $pass = "";
     $db_name = "inventory_management";
     $port = "3309";
 

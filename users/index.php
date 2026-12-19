@@ -4,6 +4,11 @@ require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/connection.php';
 require_once __DIR__ . '/../includes/functions.php';
 
+$conn = getDatabase();
+
+$sql = "SELECT * FROM users ORDER BY user_id DESC";
+
+$users = mysqli_query($conn, $sql);
 
 ?>
 
@@ -31,17 +36,28 @@ require_once __DIR__ . '/../includes/functions.php';
                 <th>created</th>
                 <th>Action</th>
             </tr>
-           <tr>
-            <td>001</td>
-            <td>test</td>
-            <td>test@gmail.com</td>
-            <td>admin</td>
-            <td>10.20.2026</td>
-            <td>
-                <a href="" class="btn btn-warning">Edit</a>
-                <a href="" class="btn btn-danger">Delete</a>
-            </td>
-        </tr>
+           <?php $i = 1; ?>
+
+            <?php while ($user = mysqli_fetch_assoc($users)): ?>
+                <tr>
+                    <td><?= $i++; ?></td>
+                    <td><?= htmlspecialchars($user['user_name']); ?></td>
+                    <td><?= htmlspecialchars($user['email']); ?></td>
+                    <td><?= htmlspecialchars($user['ROLE']); ?></td>
+                    <td><?= htmlspecialchars($user['STATUS']); ?></td>
+                    <td><?= htmlspecialchars($user['created_at']); ?></td>
+                    <td>
+                        <a href="update.php?id=<?= (int) $user['user_id']; ?>"
+                        class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+                        <a href="update.php?id=<?= (int) $user['user_id']; ?>"
+                        class="btn btn-danger btn-sm">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            <?php endwhile; ?>
         </table>
     </main>
 </div>
