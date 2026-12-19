@@ -189,7 +189,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <option value="" <?php echo $role === '' ? 'selected' : ''; ?> disabled>Select role</option>
                             <option value="admin" <?php echo $role === 'admin' ? 'selected' : ''; ?>>Admin</option>
                             <option value="staff" <?php echo $role === 'staff' ? 'selected' : ''; ?>>Staff</option>
-                            <option value="teacher" <?php echo $role === 'teacher' ? 'selected' : ''; ?>>Teacher</option>
                         </select>
                     </div>
 
