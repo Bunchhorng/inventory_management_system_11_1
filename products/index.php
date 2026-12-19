@@ -77,35 +77,25 @@ try {
             </thead>
 
             <tbody>
-                <?php if (empty($products)): ?>
-                    <tr>
-                        <td colspan="10" class="text-muted">No products found in database.</td>
-                    </tr>
-                <?php else: ?>
-                    <?php foreach ($products as $index => $row): ?>
-                        <?php
-                            $proId = (int)($row['pro_id'] ?? 0);
-                            $isActive = strtolower((string)($row['STATUS'] ?? '')) === 'active';
-                        ?>
-                        <tr>
-                            <td><?php echo $index + 1; ?></td>
-                            <td><?php echo htmlspecialchars((string)($row['pro_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars((string)($row['category_id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars((string)($row['decription'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td>$<?php echo number_format((float)($row['price'] ?? 0), 2); ?></td>
-                            <td><?php echo (int)($row['quantity'] ?? 0); ?></td>
-                            <td>
-                                <span class="badge <?php echo $isActive ? 'bg-success' : 'bg-secondary'; ?>">
-                                    <?php echo $isActive ? 'Active' : 'Inactive'; ?>
-                                </span>
-                            </td>
-                            <td><?php echo htmlspecialchars((string)($row['created_at'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars((string)($row['updated_at'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td>
-                                <a href="/inventory_management/products/update.php?pro_id=<?php echo $proId; ?>"
-                                   class="btn btn-warning btn-sm">
-                                    Edit
-                                </a>
+                <tr>
+                    <td>1</td>
+                    <td>iPhone 15 Pro</td>
+                    <td>1</td>
+                    <td>Apple Smartphone</td>
+                    <td>$999.00</td>
+                    <td>20</td>
+                    <td>
+                        <span class="badge bg-success">
+                            Active
+                        </span>
+                    </td>
+                    <td>09 Dec 2026</td>
+                    <td>09 Dec 2026</td>
+                    <td>
+                        <a href="/inventory_management/products/update.php?pro_id=1"
+                           class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
 
                                 <button type="button"
                                         class="btn btn-danger btn-sm">

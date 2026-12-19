@@ -1,52 +1,5 @@
 <?php
-require_once __DIR__ . '/../config/connection.php';
-
-$error = '';
-$username = '';
-$email = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    if (
-        $username === '' ||
-        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-        strlen($username) > 100 ||
-        strlen($email) > 150 ||
-        strlen($password) < 8
-    ) {
-        $error = 'Please enter valid registration details. Password must be at least 8 characters.';
-    } else {
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-        $conn = getDatabase();
-
-        $query = "INSERT INTO users (user_name, email, password_hash, STATUS, ROLE)
-                  VALUES (?, ?, ?, 'active', 'staff')";
-
-        try {
-            $stmt = mysqli_prepare($conn, $query);
-            mysqli_stmt_bind_param($stmt, 'sss', $username, $email, $hashedPassword);
-            mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
-            mysqli_close($conn);
-
-            header('Location: login.php');
-            exit;
-        } catch (mysqli_sql_exception $e) {
-            mysqli_close($conn);
-            if ($e->getCode() == 1062) {
-                $error = 'An account with that email already exists.';
-            } else {
-                error_log($e->getMessage());
-                $error = 'Registration failed. Please try again.';
-            }
-        }
-    }
-}
-
-include __DIR__ . '/../includes/header.php';
+    include __DIR__ . '/../includes/header.php';
 ?>
 
 <style>
@@ -621,11 +574,6 @@ include __DIR__ . '/../includes/header.php';
                     your StockFlow account.
                 </p>
 
-                <?php if ($error !== ''): ?>
-                    <div class="alert alert-danger" role="alert">
-                        <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
-                    </div>
-                <?php endif; ?>
 
                 <form method="post">
                     <div class="sf-register-field">
@@ -704,3 +652,72 @@ include __DIR__ . '/../includes/header.php';
 
     </div>
 </div>
+
+
+<?php
+
+require_once __DIR__ . '/../config/connection.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $name = trim($_POST['username'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    // Validate input
+    if (
+        $name === '' ||
+        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        strlen($name) > 100 ||
+        strlen($email) > 150 ||
+        strlen($password) < 8
+    ) {
+        die("Please enter valid registration details. Password must be at least 8 characters.");
+    }
+
+    // Hash password
+    $hashedPassword = password_hash(
+        $password,
+        PASSWORD_DEFAULT
+    );
+
+    // Database connection
+    $conn = getDatabase();
+
+    // SQL query
+    $query = "INSERT INTO users
+              (user_name, email, password_hash)
+              VALUES (?, ?, ?)";
+
+    try {
+
+        $stmt = mysqli_prepare($conn, $query);
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "sss",
+            $name,
+            $email,
+            $hashedPassword,
+        );
+
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+        mysqli_close($conn);
+
+        // Redirect to login
+        header("Location: auth/login.php");
+        exit;
+
+    } catch (mysqli_sql_exception $e) {
+
+        if ($e->getCode() == 1062) {
+            echo "Email already exists!";
+        } else {
+            error_log($e->getMessage());
+            echo "Registration failed. Please try again.";
+        }
+
+    }
+}
+?>

@@ -23,17 +23,17 @@
             try {
                 $conn = getDatabase();
 
-                // Find user by email (matches phpMyAdmin columns)
-                $query = "SELECT
-                            user_id,
-                            user_name,
-                            email,
-                            password_hash,
-                            STATUS,
-                            ROLE
-                          FROM users
-                          WHERE email = ?
-                          LIMIT 1";
+            // Find user by email
+            $query = "SELECT
+                        user_id,
+                        user_name,
+                        email,
+                        password_hash,
+                        STATUS,
+                        ROLE
+                      FROM users
+                      WHERE email = ?
+                      LIMIT 1";
 
                 $stmt = mysqli_prepare($conn, $query);
 
@@ -53,25 +53,29 @@
                 mysqli_close($conn);
                 $conn = null;
 
-                // Verify email and password
-                if (
-                    $user &&
-                    password_verify(
-                        $password,
-                        $user['password_hash']
-                    )
-                ) {
-                    // Check account status
-                    if (strtolower((string) $user['STATUS']) !== 'active') {
-                        $error = "Your account is inactive.";
-                    } else {
-                        // Prevent session fixation
-                        session_regenerate_id(true);
+            // Verify email and password
+            if (
+                $user &&
+                password_verify(
+                    $password,
+                    $user['password_hash']
+                )
+            ) {
 
-                        // Save user information
-                        $_SESSION['user_id'] = $user['user_id'];
-                        $_SESSION['user_name'] = $user['user_name'];
-                        $_SESSION['role'] = $user['ROLE'];
+                // Check account status
+                if (strtolower($user['STATUS']) !== 'active') {
+
+                    $error = "Your account is inactive.";
+
+                } else {
+
+                    // Prevent session fixation
+                    session_regenerate_id(true);
+
+                    // Save user information
+                    $_SESSION['user_id'] = $user['user_id'];
+                    $_SESSION['user_name'] = $user['user_name'];
+                    $_SESSION['role'] = $user['ROLE'];
 
                         // Redirect to dashboard
                         header("Location: ../dashboard.php");
