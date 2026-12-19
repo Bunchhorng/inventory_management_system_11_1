@@ -60,7 +60,7 @@ require_once __DIR__ . '/../includes/functions.php';
                     <td>09 Dec 2026</td>
                     <td>09 Dec 2026</td>
                     <td>
-                        <a href="/inventory_management/products/update.php?pro_id=1"
+                        <a href="/inventory_management/products/update.php"
                            class="btn btn-warning btn-sm">
                             Edit
                         </a>

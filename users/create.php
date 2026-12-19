@@ -1,50 +1,90 @@
 
 <?php
+
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/connection.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-$error = '';
+$conn = getDatabase();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $userName = trim($_POST['user_name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
-    $status = $_POST['STATUS'] ?? '';
-    $role = $_POST['ROLE'] ?? '';
+$error = "";
+
+if ($_SERVER['REQUEST_METHOD'] === "POST") {
+
+    $username = trim($_POST['user_name'] ?? "");
+    $email = trim($_POST['email'] ?? "");
+    $password = $_POST['password'] ?? "";
+    $role = $_POST['ROLE'] ?? "";
+    $status = $_POST['STATUS'] ?? "";
 
     if (
-        $userName === ''
-        || !filter_var($email, FILTER_VALIDATE_EMAIL)
-        || strlen($password) < 8
-        || !in_array($status, ['active', 'inactive'], true)
-        || !in_array($role, ['admin', 'staff', 'teacher'], true)
+        empty($username) ||
+        empty($email) ||
+        empty($password) ||
+        empty($role) ||
+        empty($status)
     ) {
-        $error = 'Please provide valid user details.';
+        $error = "Please fill in all fields.";
+
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        $error = "Invalid email address.";
+
+    } elseif (strlen($password) < 8) {
+
+        $error = "Password must be at least 8 characters.";
+
+    } elseif (!in_array($role, ['admin', 'staff'], true)) {
+
+        $error = "Invalid role.";
+
+    } elseif (!in_array($status, ['active', 'inactive'], true)) {
+
+        $error = "Invalid status.";
+
     } else {
+
+        $password_hash = password_hash(
+            $password,
+            PASSWORD_DEFAULT
+        );
+
+        $query = "INSERT INTO users
+                    (user_name, email, password_hash, STATUS, ROLE)
+                  VALUES (?, ?, ?, ?, ?)";
+
         try {
-            $conn = getDatabase();
-            $stmt = mysqli_prepare(
-                $conn,
-                'INSERT INTO users (user_name, email, password_hash, STATUS, ROLE)
-                 VALUES (?, ?, ?, ?, ?)'
+
+            $stmt = mysqli_prepare($conn, $query);
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                "sssss",
+                $username,
+                $email,
+                $password_hash,
+                $status,
+                $role
             );
-            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-            mysqli_stmt_bind_param($stmt, 'sssss', $userName, $email, $passwordHash, $status, $role);
+
             mysqli_stmt_execute($stmt);
             mysqli_stmt_close($stmt);
             mysqli_close($conn);
 
-            header('Location: /inventory_management/users/index.php');
+            header("Location: index.php");
             exit;
+
         } catch (mysqli_sql_exception $e) {
-            error_log($e->getMessage());
-            $error = $e->getCode() === 1062
-                ? 'A user with this email already exists.'
-                : 'Unable to create user. Please try again.';
+
+            if ($e->getCode() === 1062) {
+                $error = "Username or email already exists.";
+            } else {
+                $error = "Failed to create user.";
+            }
         }
     }
 }
+
 ?>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -73,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="card shadow-sm">
         <div class="card-body p-4">
 
-            <form action="" method="POST">
+            <form method="POST">
 
                 <!-- User Name -->
                 <div class="mb-3">
@@ -154,7 +194,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <option value="" selected disabled>Select role</option>
                         <option value="admin">Admin</option>
                         <option value="staff">Staff</option>
-                        <option value="teacher">Teacher</option>
                     </select>
                 </div>
 
@@ -175,5 +214,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </main>
 </div>
+
+
+
 
 

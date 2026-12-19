@@ -5,8 +5,9 @@ function getDatabase() {
     $user = "root";
     $pass = "neng2025#$!";
     $db_name = "inventory_management";
+    $port = "3309";
 
-    $conn = mysqli_connect($host, $user, $pass, $db_name);
+    $conn = mysqli_connect($host, $user, $pass,$db_name,$port);
 
     if (!$conn) {
         error_log("Database connection failed: " . mysqli_connect_error());
