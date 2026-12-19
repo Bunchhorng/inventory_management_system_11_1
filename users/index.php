@@ -51,10 +51,14 @@ $users = mysqli_query($conn, $sql);
                         class="btn btn-warning btn-sm">
                             Edit
                         </a>
-                        <a href="update.php?id=<?= (int) $user['user_id']; ?>"
-                        class="btn btn-danger btn-sm">
-                            Delete
-                        </a>
+                        <form action="delete.php" method="POST" class="d-inline">
+                            <input type="hidden" name="id" value="<?= (int) $user['user_id'] ?>">
+
+                            <button type="submit" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Are you sure to delete this user?')">
+                                Delete
+                            </button>
+                        </form>
                     </td>
                 </tr>
             <?php endwhile; ?>
