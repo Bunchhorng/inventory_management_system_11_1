@@ -32,8 +32,9 @@ $users = mysqli_query($conn, $sql);
                 <th>#</th>
                 <th>username</th>
                 <th>Email</th>
-                <th>role</th>
-                <th>created</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created At</th>
                 <th>Action</th>
             </tr>
            <?php $i = 1; ?>
