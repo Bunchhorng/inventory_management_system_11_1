@@ -54,13 +54,12 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
                         class="form-control"
                         name="category_name"
                         placeholder="Enter category name"
-                        value="<?= htmlspecialchars($_POST['user_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         required
                     >
                 </div>
                 <!-- Buttons -->
                 <div class="d-flex justify-content-end gap-2">
-                    <a href="/../inventory_management/users/index.php" class="btn btn-secondary">
+                    <a href="/../inventory_management/category/index.php" class="btn btn-secondary">
                         Cancel
                     </a>
                     <button type="submit" class="btn btn-primary">

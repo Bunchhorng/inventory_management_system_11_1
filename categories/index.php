@@ -38,7 +38,10 @@ $categories = mysqli_query($conn, $sql);
                     <td><?= $i++ ?></td>
                     <td><?= htmlspecialchars($cagegory['category_name']) ?></td>
                     <td>
-                        <button class="btn btn-warning">Edit</button>
+                        <a href="update.php?id=<?= $cagegory['category_id'] ?>" 
+                            class="btn btn-warning">
+                                Edit
+                        </a>
                         <button class="btn btn-danger">Delete</button>
                     </td>
                 </tr>
