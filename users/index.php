@@ -38,6 +38,20 @@ try {
             <a href="/inventory_management/users/create.php" class="btn btn-primary">+ Add New User</a>
         </div>
 
+        <?php if (!empty($_SESSION['flash_success'])): ?>
+            <div class="alert alert-success mt-3" role="alert">
+                <?= htmlspecialchars($_SESSION['flash_success'], ENT_QUOTES, 'UTF-8') ?>
+            </div>
+            <?php unset($_SESSION['flash_success']); ?>
+        <?php endif; ?>
+
+        <?php if (!empty($_SESSION['flash_error'])): ?>
+            <div class="alert alert-danger mt-3" role="alert">
+                <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES, 'UTF-8') ?>
+            </div>
+            <?php unset($_SESSION['flash_error']); ?>
+        <?php endif; ?>
+
         <table class="table table-bordered text-center mt-3 align-middle">
             <thead>
                 <tr>
@@ -74,7 +88,10 @@ try {
                             </td>
                             <td>
                                 <a href="/inventory_management/users/update.php?id=<?= (int) $user['user_id'] ?>" class="btn btn-warning btn-sm">Edit</a>
-                                <button type="button" class="btn btn-danger btn-sm">Delete</button>
+                                <button
+                                    type="button"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="confirmDelete(<?= (int) $user['user_id'] ?>)">Delete</button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -83,3 +100,18 @@ try {
         </table>
     </main>
 </div>
+
+<form id="deleteUserForm" method="POST" action="/inventory_management/users/delete.php" class="d-none">
+    <input type="hidden" name="user_id" id="deleteUserId">
+</form>
+
+<script>
+function confirmDelete(userId) {
+    if (!confirm('Are you sure you want to delete this user?')) {
+        return;
+    }
+    document.getElementById('deleteUserId').value = userId;
+    document.getElementById('deleteUserForm').submit();
+}
+</script>
+

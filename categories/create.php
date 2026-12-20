@@ -12,25 +12,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $categoryName = trim($_POST['category_name'] ?? '');
     $status = $_POST['category_status'] ?? '';
 
-    if ($categoryName === '' || strlen($categoryName) > 100 || !in_array($status, ['active', 'inactive'], true)) {
+    $nameLength = function_exists('mb_strlen')
+        ? mb_strlen($categoryName, 'UTF-8')
+        : strlen($categoryName);
+
+    if ($categoryName === '' || $nameLength > 100 || !in_array($status, ['active', 'inactive'], true)) {
         $error = 'Please provide a category name (max 100 characters) and a valid status.';
     } else {
+        $conn = null;
+        $stmt = null;
+
         try {
             $conn = getDatabase();
             $stmt = mysqli_prepare(
                 $conn,
-                'INSERT INTO categories (category_name, STATUS) VALUES (?, ?)'
+                'INSERT INTO categories (category_name, category_status) VALUES (?, ?)'
             );
             mysqli_stmt_bind_param($stmt, 'ss', $categoryName, $status);
             mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
-            mysqli_close($conn);
 
             header('Location: /inventory_management/categories/index.php?created=1');
             exit;
         } catch (mysqli_sql_exception $e) {
             error_log($e->getMessage());
             $error = 'Unable to create category. Please try again.';
+        } finally {
+            if ($stmt instanceof mysqli_stmt) {
+                mysqli_stmt_close($stmt);
+            }
+            if ($conn instanceof mysqli) {
+                mysqli_close($conn);
+            }
         }
     }
 }

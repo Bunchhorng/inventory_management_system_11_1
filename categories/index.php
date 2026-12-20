@@ -8,6 +8,8 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 $categories = [];
 $categoryListError = '';
+$conn = null;
+$result = null;
 
 try {
     $conn = getDatabase();
@@ -18,12 +20,25 @@ try {
          ORDER BY category_id DESC'
     );
     $categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
-    mysqli_free_result($result);
-    mysqli_close($conn);
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
     $categoryListError = 'Unable to load categories. Please try again.';
+} finally {
+    if ($result instanceof mysqli_result) {
+        mysqli_free_result($result);
+    }
+    if ($conn instanceof mysqli) {
+        mysqli_close($conn);
+    }
 }
+
+$deleteErrors = [
+    'invalid_id'    => 'Invalid category ID.',
+    'not_found'     => 'Category was already removed or does not exist.',
+    'in_use'        => 'Cannot delete this category because products are still using it.',
+    'delete_failed' => 'Unable to delete category. Please try again.',
+];
+$deleteErrorKey = $_GET['error'] ?? '';
 ?>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -48,6 +63,18 @@ try {
     <?php if (isset($_GET['created'])): ?>
         <div class="alert alert-success mt-3" role="alert">
             Category created successfully.
+        </div>
+    <?php endif; ?>
+
+    <?php if (isset($_GET['deleted'])): ?>
+        <div class="alert alert-success mt-3" role="alert">
+            Category deleted successfully.
+        </div>
+    <?php endif; ?>
+
+    <?php if ($deleteErrorKey !== '' && isset($deleteErrors[$deleteErrorKey])): ?>
+        <div class="alert alert-danger mt-3" role="alert">
+            <?= htmlspecialchars($deleteErrors[$deleteErrorKey], ENT_QUOTES, 'UTF-8') ?>
         </div>
     <?php endif; ?>
 
@@ -102,10 +129,18 @@ try {
                                     Edit
                                 </a>
 
-                                <button type="button"
-                                        class="btn btn-danger btn-sm">
-                                    Delete
-                                </button>
+                                <form action="/inventory_management/categories/delete.php"
+                                      method="POST"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Delete this category?');">
+                                    <input type="hidden"
+                                           name="category_id"
+                                           value="<?= (int) $category['category_id'] ?>">
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Delete
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>
