@@ -6,6 +6,19 @@ require_once __DIR__ . '/../config/connection.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 $conn = getDatabase();
+if($_SERVER['REQUEST_METHOD']==="POST"){
+    $categoryName = trim($_POST['category_name']) ?? "";
+
+    $sql = "INSERT INTO categories(category_name) VALUES(?)";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, 's', $categoryName);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    mysqli_close($conn);
+
+    header("Location: index.php");
+    exit();
+}
 
 ?>
 
@@ -51,7 +64,7 @@ $conn = getDatabase();
                         Cancel
                     </a>
                     <button type="submit" class="btn btn-primary">
-                        Create User
+                        Create Category
                     </button>
                 </div>
 

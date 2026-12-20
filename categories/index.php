@@ -6,8 +6,8 @@ require_once __DIR__ . '/../includes/functions.php';
 
 $conn = getDatabase();
 
-$sql = "SELECT * FROM users ORDER BY user_id DESC";
-
+$sql = "SELECT * FROM categories ORDER BY category_id DESC";
+$categories = mysqli_query($conn, $sql);
 
 ?>
 
@@ -30,10 +30,19 @@ $sql = "SELECT * FROM users ORDER BY user_id DESC";
             <tr>
                 <th>#</th>
                 <th>Category_name</th>
-                <th>Created_at</th>
                 <th>Action</th>
             </tr>
-
+            <?php $i = 1; ?>
+            <?php while ($cagegory = mysqli_fetch_assoc($categories)):?>
+                <tr>
+                    <td><?= $i++ ?></td>
+                    <td><?= htmlspecialchars($cagegory['category_name']) ?></td>
+                    <td>
+                        <button class="btn btn-warning">Edit</button>
+                        <button class="btn btn-danger">Delete</button>
+                    </td>
+                </tr>
+            <?php endwhile;?>
             </table>
     </main>
 </div>
