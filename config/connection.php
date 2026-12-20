@@ -14,7 +14,7 @@ function getDatabase() {
     $pass = $env['DB_PASS'];
     $db_name = $env['DB_NAME'];
 
-    $conn = mysqli_connect($host, $user, $pass, $db_name);
+    $conn = mysqli_connect($host, $user, $pass,$db_name,$port);
 
     if (!$conn) {
         error_log("Database connection failed: " . mysqli_connect_error());
@@ -25,5 +25,6 @@ function getDatabase() {
 
     return $conn;
 }
+
 
 ?>

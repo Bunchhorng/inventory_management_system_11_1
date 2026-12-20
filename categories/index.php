@@ -13,8 +13,7 @@ try {
     $conn = getDatabase();
     $result = mysqli_query(
         $conn,
-        'SELECT category_id, category_name, `STATUS` AS category_status,
-                create_at AS created_at, updated_at
+        'SELECT category_id, category_name, category_status, created_at, updated_at
          FROM categories
          ORDER BY category_id DESC'
     );

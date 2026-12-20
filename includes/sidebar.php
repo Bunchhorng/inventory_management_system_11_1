@@ -5,7 +5,7 @@ $currentSection = basename(dirname($_SERVER['PHP_SELF']));
 ?>
 
 <div class="bg-dark text-white d-flex flex-column flex-shrink-0 p-3 min-vh-100"
-     style="width: 260px;">
+    style="width: 260px;">
 
     <!-- Brand -->
     <div class="d-flex align-items-center gap-3 px-2 py-3 mb-3 border-bottom border-secondary">
@@ -74,21 +74,17 @@ $currentSection = basename(dirname($_SERVER['PHP_SELF']));
     </div>
 
     <!-- Footer -->
-    <div class="border-top border-secondary pt-3 mt-4">
-
-        <div class="d-flex align-items-center gap-3 px-2">
-
-            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center p-2">
-                <i class="bi bi-person-circle fs-4"></i>
+    <div class="border-top border-secondary border-opacity-25 pt-3 mt-4">
+        <div class="d-flex align-items-center gap-3 p-2 rounded-3 bg-white bg-opacity-10">
+            <div class="bg-secondary bg-opacity-50 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                style="width: 40px; height: 40px;">
+                <i class="bi bi-person-fill fs-5 text-white"></i>
             </div>
-
-            <div>
-                <div class="fw-semibold">Inventory System</div>
-                <small class="text-white-50">Management Panel</small>
+            <div class="overflow-hidden">
+                <div class="fw-semibold text-truncate" style="font-size: 0.9rem;">Inventory System</div>
+                <small class="text-white-50 d-block text-truncate" style="font-size: 0.75rem;">Management Panel</small>
             </div>
-
         </div>
-
     </div>
 
 </div>

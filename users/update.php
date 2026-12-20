@@ -1,10 +1,110 @@
 
 <?php
+
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/connection.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-// $conn = getDatabase();
+$conn = getDatabase();
+$error = "";
+
+// Get User ID
+$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+
+if (!$id || $id < 1) {
+    header("Location: index.php");
+    exit;
+}
+
+// Select User
+$sql = "SELECT * FROM users WHERE user_id = ?";
+
+$stmt = mysqli_prepare($conn, $sql);
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
+$user = mysqli_fetch_assoc($result);
+
+mysqli_stmt_close($stmt);
+
+if (!$user) {
+    http_response_code(404);
+    exit("User not found.");
+}
+
+// Update User
+if ($_SERVER['REQUEST_METHOD'] === "POST") {
+    $username = trim($_POST['user_name'] ?? "");
+    $email = trim($_POST['email'] ?? "");
+    $password = $_POST['password'] ?? "";
+    $status = $_POST['STATUS'] ?? "";
+    $role = $_POST['ROLE'] ?? "";
+
+    if (empty($username) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = "Invalid username or email.";
+
+    } elseif (!in_array($status, ["active", "inactive"], true)) {
+        $error = "Invalid status.";
+
+    } elseif (!in_array($role, ["admin", "staff", "teacher"], true)) {
+        $error = "Invalid role.";
+
+    } elseif ($password !== "" && strlen($password) < 8) {
+        $error = "Password must be at least 8 characters.";
+
+    } else {
+
+        // Password
+        if (!empty($password)) {
+            $password_hash = password_hash($password, PASSWORD_DEFAULT);
+        } else {
+            $password_hash = $user['password_hash'];
+        }
+
+        $sql = "UPDATE users SET
+                    user_name = ?,
+                    email = ?,
+                    password_hash = ?,
+                    STATUS = ?,
+                    ROLE = ?
+                WHERE user_id = ?";
+
+        try {
+
+            $stmt = mysqli_prepare($conn, $sql);
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                "sssssi",
+                $username,
+                $email,
+                $password_hash,
+                $status,
+                $role,
+                $id
+            );
+
+            if (mysqli_stmt_execute($stmt)) {
+
+                mysqli_stmt_close($stmt);
+                mysqli_close($conn);
+                header("Location: index.php");
+                exit;
+
+            } else {
+                $error = "Failed to update user.";
+            }
+
+        } catch (mysqli_sql_exception $e) {
+
+            $error = $e->getCode() === 1062
+                ? "Username or email already exists."
+                : "Failed to update user.";
+        }
+    }
+}
+
 ?>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -41,6 +141,7 @@ require_once __DIR__ . '/../includes/functions.php';
                         name="user_name"
                         placeholder="Enter user name"
                         required
+                        value="<?= htmlspecialchars($user['user_name']) ?>"
                     >
                 </div>
 
@@ -56,6 +157,7 @@ require_once __DIR__ . '/../includes/functions.php';
                         name="email"
                         placeholder="Enter email"
                         required
+                        value="<?= htmlspecialchars($user['email']) ?>"
                     >
                 </div>
 
@@ -69,9 +171,8 @@ require_once __DIR__ . '/../includes/functions.php';
                         class="form-control"
                         id="password"
                         name="password"
-                        placeholder="Enter password"
+                        placeholder="Enter New password"
                         minlength="8"
-                        required
                     >
                 </div>
 
@@ -87,8 +188,15 @@ require_once __DIR__ . '/../includes/functions.php';
                         required
                     >
                         <option value="" selected disabled>Select status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                        <option value="active"
+                            <?= $user['STATUS'] === 'active' ? 'selected' : '' ?>>
+                            Active
+                        </option>
+
+                        <option value="inactive"
+                            <?= $user['STATUS'] === 'inactive' ? 'selected' : '' ?>>
+                            Inactive
+                        </option>
                     </select>
                 </div>
 
@@ -104,9 +212,15 @@ require_once __DIR__ . '/../includes/functions.php';
                         required
                     >
                         <option value="" selected disabled>Select role</option>
-                        <option value="admin">Admin</option>
-                        <option value="staff">Staff</option>
-                        <option value="teacher">Teacher</option>
+                        <option value="admin"
+                            <?= $user['ROLE'] === 'admin' ? 'selected' : '' ?>>
+                            Admin
+                        </option>
+
+                        <option value="staff"
+                            <?= $user['ROLE'] === 'staff' ? 'selected' : '' ?>>
+                            Staff
+                        </option>
                     </select>
                 </div>
 
