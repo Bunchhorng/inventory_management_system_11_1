@@ -3,11 +3,11 @@
 function getDatabase() {
     $host = "localhost";
     $user = "root";
-    $pass = "";
+    $pass = "neng2025#$!";
     $db_name = "inventory_management";
-    $port = "3309";
+    // $port = "3309";
 
-    $conn = mysqli_connect($host, $user, $pass,$db_name,$port);
+    $conn = mysqli_connect($host, $user, $pass,$db_name);
 
     if (!$conn) {
         error_log("Database connection failed: " . mysqli_connect_error());
