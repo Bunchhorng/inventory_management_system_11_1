@@ -42,7 +42,16 @@ $categories = mysqli_query($conn, $sql);
                             class="btn btn-warning">
                                 Edit
                         </a>
-                        <button class="btn btn-danger">Delete</button>
+                        <form action="delete.php" method="POST" class="d-inline"
+                            onsubmit="return confirm('Are you sure you want to delete this category?')">
+
+                            <input type="hidden" name="id"
+                                value="<?= $cagegory['category_id'] ?>">
+
+                            <button type="submit" class="btn btn-danger">
+                                Delete
+                            </button>
+                        </form>
                     </td>
                 </tr>
             <?php endwhile;?>
